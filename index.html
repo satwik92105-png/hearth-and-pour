@@ -1,0 +1,411 @@
+﻿<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hearth &amp; Pour — Small-Batch Specialty Roastery</title>
+    <meta
+      name="description"
+      content="Hearth &amp; Pour is a small-batch specialty roastery and pour-over bar on Alder Street. Single-origin filter flights, calibrated espresso, and warm cardamom pastry."
+    />
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e1916'/%3E%3Ccircle cx='16' cy='16' r='7' fill='none' stroke='%23f4efe6' stroke-width='2'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Instrument+Sans:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="./src/styles/main.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <header class="site-header" data-animate-hidden>
+      <div class="header-inner">
+        <a class="brand-mark" href="#top" aria-label="Hearth and Pour home">
+          Hearth &amp; Pour
+        </a>
+        <nav class="site-nav" aria-label="Primary navigation">
+          <a href="#craft">Origin &amp; Craft</a>
+          <a href="#menu">Brew Bar</a>
+          <a href="#visit">Visit</a>
+        </nav>
+        <button
+          type="button"
+          class="cta-pill magnetic-btn"
+          data-magnetic
+          data-open-booking
+          aria-haspopup="dialog"
+          aria-controls="booking-dialog"
+        >
+          <span class="magnetic-label">Reserve a tasting</span>
+        </button>
+      </div>
+    </header>
+
+    <main id="main-content">
+      <!-- HERO: Primitive H1 (Capsule Fill-to-Fullscreen Reveal) -->
+      <section class="hero" id="top" aria-label="Welcome to Hearth and Pour">
+        <div class="hero-stage">
+          <!-- Capsule preloader pill -->
+          <div class="pill-loader" aria-hidden="true">
+            <div class="pill-track">
+              <div class="pill-fill"></div>
+              <span class="pill-label">Blooming batch 04</span>
+            </div>
+          </div>
+
+          <!-- Fullscreen expanding media shell -->
+          <div class="hero-media-shell">
+            <img
+              class="hero-media"
+              src="./images/hero-pourover.jpg"
+              alt="Amber glass V60 pour-over server blooming freshly ground coffee on a travertine counter in morning sunlight"
+              width="1600"
+              height="900"
+              fetchpriority="high"
+            />
+            <div class="hero-scrim" aria-hidden="true"></div>
+          </div>
+
+          <!-- Hero editorial overlay -->
+          <div class="hero-content">
+            <div class="hero-meta-row" data-animate-hidden>
+              <span>Alder Street Roastery</span>
+              <span>Daily 07:00 – 17:00</span>
+            </div>
+
+            <h1 class="hero-title">
+              <span class="line-mask">
+                <span class="line-inner hero-title-line">Small-batch coffee,</span>
+              </span>
+              <span class="line-mask">
+                <span class="line-inner hero-title-line">brewed slow to taste.</span>
+              </span>
+            </h1>
+
+            <div class="hero-actions" data-animate-hidden>
+              <a class="cta-pill cta-pill--light magnetic-btn" data-magnetic href="#menu">
+                <span class="magnetic-label">Explore the brew bar</span>
+              </a>
+              <p class="hero-caption">
+                Washed high-altitude lots roasted lightly on Tuesday mornings, served by weight and water temperature.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 2: Primitive S3 (Diagonal / Sliced Strip Image Reveal) -->
+      <section class="craft-section" id="craft" aria-labelledby="craft-heading">
+        <div class="container craft-grid">
+          <div class="craft-copy">
+            <p class="section-note">Roasting philosophy</p>
+            <h2 id="craft-heading" class="section-title">
+              Clean water, quiet heat, and unhurried extraction.
+            </h2>
+            <p class="body-lead">
+              Every lot in our bar starts with mineral-balanced water heated to 93°C and a gentle 45-second bloom. We roast in twelve-kilogram drums to preserve floral aromatics rather than mask them behind dark char.
+            </p>
+
+            <dl class="calibration-list">
+              <div class="calibration-item">
+                <dt>Pour-over ratio</dt>
+                <dd>18g coffee to 288g water (1:16)</dd>
+              </div>
+              <div class="calibration-item">
+                <dt>Target drawdown</dt>
+                <dd>2 minutes 55 seconds on ceramic V60</dd>
+              </div>
+              <div class="calibration-item">
+                <dt>Current harvest</dt>
+                <dd>Guji Uraga (washed) &amp; Tarrazú El Diamante</dd>
+              </div>
+            </dl>
+          </div>
+
+          <!-- S3: 4 stacked layers clipped to diagonal strips -->
+          <div class="strip-reveal-frame" data-strip-reveal aria-label="Freshly roasted whole single-origin coffee beans">
+            <div class="strip-layer strip-layer--1">
+              <img src="./images/origin-roast.jpg" alt="Roasted whole coffee beans in a matte ceramic dosing tray" width="900" height="1200" decoding="async" />
+            </div>
+            <div class="strip-layer strip-layer--2" aria-hidden="true">
+              <img src="./images/origin-roast.jpg" alt="" width="900" height="1200" decoding="async" />
+            </div>
+            <div class="strip-layer strip-layer--3" aria-hidden="true">
+              <img src="./images/origin-roast.jpg" alt="" width="900" height="1200" decoding="async" />
+            </div>
+            <div class="strip-layer strip-layer--4" aria-hidden="true">
+              <img src="./images/origin-roast.jpg" alt="" width="900" height="1200" decoding="async" />
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 3: Primitive S6 (Multi-Depth Parallax Grid) + Mouse Tilt Menu Cards -->
+      <section class="menu-section" id="menu" aria-labelledby="menu-heading">
+        <div class="container">
+          <div class="menu-header">
+            <div>
+              <p class="section-note">Seasonal bar menu</p>
+              <h2 id="menu-heading" class="section-title">
+                Poured to order from the morning bar.
+              </h2>
+            </div>
+
+            <div class="menu-filters" role="tablist" aria-label="Filter menu by category">
+              <button type="button" class="filter-chip is-active" role="tab" aria-selected="true" data-filter="all">
+                All offerings
+              </button>
+              <button type="button" class="filter-chip" role="tab" aria-selected="false" data-filter="filter">
+                Filter
+              </button>
+              <button type="button" class="filter-chip" role="tab" aria-selected="false" data-filter="espresso">
+                Espresso
+              </button>
+              <button type="button" class="filter-chip" role="tab" aria-selected="false" data-filter="bakery">
+                Bakery
+              </button>
+            </div>
+          </div>
+
+          <!-- Asymmetric Multi-Depth Editorial Grid -->
+          <div class="editorial-parallax-grid">
+            <figure class="parallax-col parallax-col--left" data-parallax-col="-35">
+              <div class="parallax-frame">
+                <img
+                  class="parallax-img"
+                  src="./images/espresso-craft.jpg"
+                  alt="Handmade speckled ceramic cup of silky espresso with microfoam resting on raw linen"
+                  width="900"
+                  height="1200"
+                  decoding="async"
+                />
+              </div>
+              <figcaption class="figure-caption">
+                Velvet milk steamed to 58°C over a double ristretto pulled at 9 bars.
+              </figcaption>
+            </figure>
+
+            <figure class="parallax-col parallax-col--right" data-parallax-col="35">
+              <div class="parallax-frame">
+                <img
+                  class="parallax-img"
+                  src="./images/pastry-bar.jpg"
+                  alt="Laminated cardamom morning bun on stoneware beside an iced cortado in fluted glass"
+                  width="900"
+                  height="1200"
+                  decoding="async"
+                />
+              </div>
+              <figcaption class="figure-caption">
+                Laminated green cardamom knots pulled from the deck oven at 07:15.
+              </figcaption>
+            </figure>
+          </div>
+
+          <!-- Menu Cards with Desktop Clamped 3D Tilt -->
+          <div class="menu-cards-grid" id="menu-cards-grid">
+            <article class="menu-card" data-category="filter" data-tilt-card>
+              <div class="menu-card-top">
+                <span class="menu-tag">Hand pour</span>
+                <span class="menu-price">$6.50</span>
+              </div>
+              <h3 class="menu-card-title">Guji Uraga Washed</h3>
+              <p class="menu-card-notes">Bergamot zest, white peach, crisp jasmine finish. Ethiopia, 2,150m.</p>
+              <div class="menu-card-meta">V60 Ceramic, 288ml</div>
+            </article>
+
+            <article class="menu-card" data-category="filter" data-tilt-card>
+              <div class="menu-card-top">
+                <span class="menu-tag">Hand pour</span>
+                <span class="menu-price">$7.00</span>
+              </div>
+              <h3 class="menu-card-title">Tarrazú El Diamante</h3>
+              <p class="menu-card-notes">Yellow honey process, toasted almond, brown pear sweetness. Costa Rica.</p>
+              <div class="menu-card-meta">Origami Dripper, 288ml</div>
+            </article>
+
+            <article class="menu-card" data-category="espresso" data-tilt-card>
+              <div class="menu-card-top">
+                <span class="menu-tag">Espresso</span>
+                <span class="menu-price">$5.25</span>
+              </div>
+              <h3 class="menu-card-title">Almond Blossom Cortado</h3>
+              <p class="menu-card-notes">Equal parts double ristretto and micro-textured whole Jersey milk.</p>
+              <div class="menu-card-meta">140ml Fluted Glass</div>
+            </article>
+
+            <article class="menu-card" data-category="espresso" data-tilt-card>
+              <div class="menu-card-top">
+                <span class="menu-tag">Espresso</span>
+                <span class="menu-price">$5.75</span>
+              </div>
+              <h3 class="menu-card-title">Cold-Pressed Tonic</h3>
+              <p class="menu-card-notes">Bright Kenyan espresso layered gently over botanical quinine tonic and peel.</p>
+              <div class="menu-card-meta">240ml Over Clear Ice</div>
+            </article>
+
+            <article class="menu-card" data-category="bakery" data-tilt-card>
+              <div class="menu-card-top">
+                <span class="menu-tag">Bakery</span>
+                <span class="menu-price">$5.50</span>
+              </div>
+              <h3 class="menu-card-title">Brown-Butter Cardamom Knot</h3>
+              <p class="menu-card-notes">48-hour sourdough laminated brioche braided with freshly cracked green pods.</p>
+              <div class="menu-card-meta">Baked at 07:15 and 10:30</div>
+            </article>
+
+            <article class="menu-card" data-category="bakery" data-tilt-card>
+              <div class="menu-card-top">
+                <span class="menu-tag">Bakery</span>
+                <span class="menu-price">$6.00</span>
+              </div>
+              <h3 class="menu-card-title">Buckwheat Honey Canelé</h3>
+              <p class="menu-card-notes">Beeswax-baked copper crust with dark vanilla bean custard center.</p>
+              <div class="menu-card-meta">Morning Batch Only</div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SECTION 4: Visit & Tasting CTA -->
+      <section class="visit-section" id="visit" aria-labelledby="visit-heading">
+        <div class="container visit-grid">
+          <div>
+            <p class="section-note section-note--light">The Alder Street bar</p>
+            <h2 id="visit-heading" class="section-title section-title--light">
+              Sit at the six-seat tasting counter.
+            </h2>
+            <p class="visit-copy">
+              Every Friday through Sunday at 10:00 and 14:00, our head roaster pours a guided three-cup flight comparing washed, honey, and natural harvests side by side.
+            </p>
+            <button
+              type="button"
+              class="cta-pill cta-pill--light magnetic-btn"
+              data-magnetic
+              data-open-booking
+              aria-haspopup="dialog"
+              aria-controls="booking-dialog"
+            >
+              <span class="magnetic-label">Book the tasting counter</span>
+            </button>
+          </div>
+
+          <div class="visit-details">
+            <div class="detail-block">
+              <h3>Location</h3>
+              <p>418 Alder Street, Suite B<br />Portland, OR 97205</p>
+            </div>
+            <div class="detail-block">
+              <h3>Hours</h3>
+              <p>Monday – Friday: 07:00 – 17:00<br />Saturday – Sunday: 08:00 – 18:00</p>
+            </div>
+            <div class="detail-block">
+              <h3>Roast days</h3>
+              <p>Tuesday &amp; Thursday mornings.<br />Whole bags rest 5 days before bar service.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="container footer-inner">
+        <span>Hearth &amp; Pour Roastery</span>
+        <span>Crafted with Lenis + GSAP Motion Core</span>
+      </div>
+    </footer>
+
+    <!-- Accessible Tasting Reservation Dialog -->
+    <div
+      class="booking-backdrop"
+      id="booking-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="booking-title"
+      hidden
+    >
+      <div class="booking-panel">
+        <div class="booking-header">
+          <h2 id="booking-title" class="booking-title">Reserve a Tasting Seat</h2>
+          <button
+            type="button"
+            class="close-btn"
+            data-close-booking
+            aria-label="Close tasting reservation dialog"
+          >
+            Close
+          </button>
+        </div>
+
+        <form id="booking-form" class="booking-form">
+          <div class="field-group">
+            <label for="flight-select">Tasting flight</label>
+            <select id="flight-select" name="flight" required>
+              <option value="Filter Flight (3 single-origin V60 pours)">
+                Filter Flight — 3 single-origin V60 pours ($18)
+              </option>
+              <option value="Espresso &amp; Milk Calibration">
+                Espresso &amp; Milk Calibration — 2 courses ($16)
+              </option>
+              <option value="Roaster's Table">
+                Roaster's Table — Guided harvest tasting ($24)
+              </option>
+            </select>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label for="seat-count">Guests</label>
+              <select id="seat-count" name="guests">
+                <option value="1 guest">1 guest</option>
+                <option value="2 guests" selected>2 guests</option>
+                <option value="3 guests">3 guests</option>
+                <option value="4 guests">4 guests</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="time-slot">Morning or afternoon</label>
+              <select id="time-slot" name="slot">
+                <option value="Friday at 10:00">Friday at 10:00</option>
+                <option value="Saturday at 10:00">Saturday at 10:00</option>
+                <option value="Sunday at 14:00">Sunday at 14:00</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label for="guest-name">Your name</label>
+            <input
+              id="guest-name"
+              name="name"
+              type="text"
+              placeholder="Maya Lin"
+              autocomplete="name"
+              required
+            />
+          </div>
+
+          <button type="submit" class="cta-pill booking-submit">
+            Confirm tasting request
+          </button>
+        </form>
+
+        <div id="booking-confirmation" class="booking-confirmation" hidden>
+          <p class="confirmation-heading">Seat held at the counter.</p>
+          <p id="confirmation-summary" class="confirmation-text"></p>
+          <button type="button" class="cta-pill" data-reset-booking>
+            Book another seat
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
