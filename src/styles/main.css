@@ -14,6 +14,7 @@
   --font-mono: 'DM Mono', ui-monospace, monospace;
   --mx: 50vw;
   --my: 50vh;
+  --rim-rgb: 217, 195, 176;
 }
 
 *,
@@ -111,9 +112,7 @@ select {
 }
 
 .frosted-panel {
-  background: linear-gradient(150deg, rgba(20, 17, 15, 0.76), rgba(10, 9, 8, 0.66));
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: linear-gradient(150deg, rgba(20, 17, 15, 0.84), rgba(10, 9, 8, 0.78));
   border: 1px solid var(--hairline);
   box-shadow: 0 28px 60px rgba(0, 0, 0, 0.45);
 }
@@ -124,19 +123,15 @@ select {
 .specular-border::after {
   content: '';
   position: absolute;
-  inset: -1px;
+  inset: 0;
   border-radius: inherit;
-  padding: 1px;
-  background: radial-gradient(
-    280px circle at var(--mx) var(--my),
-    rgba(217, 195, 176, 0.36),
-    transparent 65%
-  );
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask-composite: exclude;
+  border: 1px solid rgba(var(--rim-rgb), 0.32);
+  opacity: 0;
+  transition: opacity 0.28s ease;
   pointer-events: none;
-  opacity: 0.65;
+}
+.specular-border:hover::after {
+  opacity: 1;
 }
 
 /* =========================================================
@@ -430,6 +425,16 @@ html[data-motion='off'] .l2-webgl-canvas {
   box-shadow: 0 0 12px rgba(197, 168, 128, 0.8);
 }
 
+/* Lightweight HUD glass without expensive moving backdrop invalidation during 3D scroll transitions */
+.hud-nav,
+.hud-motion-btn,
+.hud-cta-btn,
+.cta-gold-pill,
+.hud-chapter-readout,
+.hud-telemetry {
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
 .hud-nav {
   display: none;
   align-items: center;
@@ -437,8 +442,6 @@ html[data-motion='off'] .l2-webgl-canvas {
   padding: 0.5rem 1.2rem;
   border-radius: 999px;
   background: rgba(14, 12, 11, 0.58);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
   border: 1px solid var(--hairline);
   font-family: var(--font-mono);
   font-size: 0.68rem;
@@ -638,6 +641,7 @@ html[data-motion='off'] .l2-webgl-canvas {
 .chapter-runway {
   position: relative;
   z-index: 6;
+  overflow-x: clip;
 }
 
 .sticky-stage {
@@ -647,6 +651,7 @@ html[data-motion='off'] .l2-webgl-canvas {
   width: 100%;
   overflow: hidden;
   display: grid;
+  transform-origin: center center;
 }
 
 .chapter-runway--hero {
@@ -1217,7 +1222,7 @@ html[data-motion='off'] .l2-webgl-canvas {
   justify-content: space-between;
   padding-top: clamp(5.5rem, 12vh, 8rem);
   padding-bottom: clamp(5.8rem, 11vh, 7.4rem);
-  background: radial-gradient(circle at 72% 40%, rgba(197, 168, 128, 0.08), rgba(10, 9, 8, 0.86) 66%);
+  background: radial-gradient(circle at 72% 40%, rgba(197, 168, 128, 0.06), rgba(10, 9, 8, 0.28) 72%);
 }
 
 .visit-layout {

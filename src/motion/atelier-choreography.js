@@ -4,11 +4,11 @@ import { initLevel2Cursor } from './level2-cursor.js';
 import { restoreSplitText, splitText3D, splitWords3D } from './text-splitter.js';
 
 const CHAPTERS = [
-  { id: 1, title: 'EXTRACTION', hexA: '#0A0908', hexB: '#47311E' },
-  { id: 2, title: 'THE STORY', hexA: '#0E0C0B', hexB: '#5C3D24' },
-  { id: 3, title: 'CHRONICLE', hexA: '#14110F', hexB: '#6A482A' },
-  { id: 4, title: 'ATELIER MENU', hexA: '#0C0A09', hexB: '#3E2A19' },
-  { id: 5, title: 'TASTING ROOM', hexA: '#080706', hexB: '#4F3620' },
+  { id: 1, title: 'EXTRACTION', hexBase: '#0A0908', hexCrest: '#2B1D13', hexRim: '#C5A880', rimRgb: '197, 168, 128' },
+  { id: 2, title: 'THE STORY', hexBase: '#0D0B09', hexCrest: '#342215', hexRim: '#D9C3B0', rimRgb: '217, 195, 176' },
+  { id: 3, title: 'CHRONICLE', hexBase: '#120E0B', hexCrest: '#3D2818', hexRim: '#E2C49A', rimRgb: '226, 196, 154' },
+  { id: 4, title: 'ATELIER MENU', hexBase: '#0B0908', hexCrest: '#281B12', hexRim: '#C5A880', rimRgb: '197, 168, 128' },
+  { id: 5, title: 'TASTING ROOM', hexBase: '#070605', hexCrest: '#312014', hexRim: '#D9C3B0', rimRgb: '217, 195, 176' },
 ];
 
 function splitWordsOnly(el) {
@@ -87,7 +87,9 @@ export function mountAtelierChoreography(rootEl, { lenis = null, enabled = true,
   let webgl = null;
   let unmounted = false;
 
-  // Code-split Three.js WebGL liquid shader stage
+  let lastDocProgress = 0;
+
+  // Code-split Three.js Level 3 Cinematic 3D Background + Silk Media Stage
   import('./webgl-stage.js').then(({ initWebGLStage }) => {
     if (unmounted) return;
     webgl = initWebGLStage({
@@ -95,6 +97,7 @@ export function mountAtelierChoreography(rootEl, { lenis = null, enabled = true,
       lenis,
       getHorizontalState: () => horizontalState,
       getParallaxY: (idx) => parallaxState.ys[idx] || 0,
+      getDocProgress: () => lastDocProgress,
     });
     if (webgl && skipPreloader) {
       webgl.setHeroUniforms({ zoom: 1.0, clipInset: [0, 0, 0, 0], radiusPx: 0 });
@@ -379,6 +382,10 @@ export function mountAtelierChoreography(rootEl, { lenis = null, enabled = true,
   let lastScroll = lenis ? lenis.scroll : window.scrollY;
   let smoothHorizontalX = 0;
   let smoothStoryZoom = 1.04;
+  const wordOpacities = new Float32Array(storyWords.length).fill(-1);
+  let lastHeroA = -1;
+  let lastStoryA = -1;
+  let lastChronA = -1;
 
   const updateHUD = (nextChapter, docProgress) => {
     const clampedPct = Math.round(gsap.utils.clamp(0, 1, docProgress) * 100);
@@ -398,7 +405,8 @@ export function mountAtelierChoreography(rootEl, { lenis = null, enabled = true,
       hudNavLinks.forEach((lnk) => {
         lnk.classList.toggle('is-active', Number(lnk.dataset.jumpChapter) === activeChapter);
       });
-      webgl?.setThemeColors(meta.hexA, meta.hexB);
+      webgl?.setThemeColors(meta.hexBase, meta.hexCrest, meta.hexRim);
+      document.documentElement.style.setProperty('--rim-rgb', meta.rimRgb);
     }
   };
 
@@ -411,62 +419,72 @@ export function mountAtelierChoreography(rootEl, { lenis = null, enabled = true,
 
     const vh = metrics.vh;
     const docProgress = gsap.utils.clamp(0, 1, sy / metrics.maxDocScroll);
+    lastDocProgress = docProgress;
 
-    // Chapter 01 Hero crossfade
+    // Chapter 01 Hero depth transition (clean dissolve into 3D Fresnel terrain before Chapter 02 rises)
     const heroMaxTravel = Math.max(1, metrics.heroH - vh);
-    const heroExitP = gsap.utils.clamp(0, 1, (sy - metrics.heroTop - heroMaxTravel * 0.35) / Math.max(1, vh * 0.65));
+    const heroExitP = gsap.utils.clamp(0, 1, (sy - heroMaxTravel * 0.25) / Math.max(1, vh * 0.34));
     const heroAlpha = 1 - heroExitP;
-    if (heroStage) {
+    if (heroStage && Math.abs(heroAlpha - lastHeroA) > 0.002) {
+      lastHeroA = heroAlpha;
       heroStage.style.opacity = String(heroAlpha.toFixed(3));
       heroStage.style.pointerEvents = heroAlpha > 0.2 ? 'auto' : 'none';
     }
     webgl?.setRunwayAlpha(heroRunway, heroAlpha);
 
-    // Chapter 02 Story: sticky progress (0 -> 1 inside dwell window + smooth in/out dissolve)
+    // Chapter 02 Story: rises cleanly from 3D terrain
     const storyRel = sy - metrics.storyTop;
     const storyTravel = Math.max(1, metrics.storyH - vh);
-    const storyFadeIn = gsap.utils.clamp(0, 1, (storyRel + vh * 0.45) / (vh * 0.55));
-    const storyFadeOut = gsap.utils.clamp(0, 1, (sy - (metrics.storyTop + storyTravel * 0.72)) / (vh * 0.45));
+    const storyFadeIn = gsap.utils.clamp(0, 1, (storyRel + vh * 0.22) / (vh * 0.34));
+    const storyFadeOut = gsap.utils.clamp(0, 1, (sy - (metrics.storyTop + storyTravel * 0.62)) / (vh * 0.34));
     const storyAlpha = storyFadeIn * (1 - storyFadeOut);
 
-    if (storyStage) {
+    if (storyStage && Math.abs(storyAlpha - lastStoryA) > 0.002) {
+      lastStoryA = storyAlpha;
       storyStage.style.opacity = String(storyAlpha.toFixed(3));
       storyStage.style.pointerEvents = storyAlpha > 0.2 ? 'auto' : 'none';
     }
     webgl?.setRunwayAlpha(storyRunway, storyAlpha);
 
-    const storyP = gsap.utils.clamp(0, 1, storyRel / Math.max(1, storyTravel * 0.78));
+    const storyP = gsap.utils.clamp(0, 1, storyRel / Math.max(1, storyTravel * 0.68));
     const targetZoom = 1.04 + storyP * 0.14;
     smoothStoryZoom += (targetZoom - smoothStoryZoom) * 0.12;
     webgl?.setStoryUniforms({ zoom: smoothStoryZoom, panY: (storyP - 0.5) * 0.045 });
 
-    // Variable word highlight (0.14 -> 1.0)
+    // Variable word highlight (0.14 -> 1.0, dirty-checked)
     const wordTotal = storyWords.length;
-    if (wordTotal > 0) {
+    if (wordTotal > 0 && storyAlpha > 0.01) {
       const litSpan = 0.08 + storyP * 0.72;
       for (let i = 0; i < wordTotal; i++) {
         const wStart = (i / wordTotal) * 0.72;
         const wP = gsap.utils.clamp(0, 1, (litSpan - wStart) / 0.12);
-        storyWords[i].style.opacity = String((0.14 + wP * 0.86).toFixed(3));
+        const op = Number((0.14 + wP * 0.86).toFixed(3));
+        if (Math.abs(op - wordOpacities[i]) > 0.002) {
+          wordOpacities[i] = op;
+          storyWords[i].style.opacity = String(op);
+        }
       }
     }
 
     // Staggered glass cards inside Story
-    storyCards.forEach((card, i) => {
-      const start = i * 0.16;
-      const cP = gsap.utils.clamp(0, 1, (storyP - start) / 0.36);
-      const yOffset = (1 - cP) * (46 + i * 16);
-      card.style.transform = `translate3d(0, ${yOffset.toFixed(2)}px, 0)`;
-      card.style.opacity = String((0.15 + cP * 0.85).toFixed(3));
-    });
+    if (storyAlpha > 0.01) {
+      storyCards.forEach((card, i) => {
+        const start = i * 0.16;
+        const cP = gsap.utils.clamp(0, 1, (storyP - start) / 0.36);
+        const yOffset = (1 - cP) * (46 + i * 16);
+        card.style.transform = `translate3d(0, ${yOffset.toFixed(2)}px, 0)`;
+        card.style.opacity = String((0.15 + cP * 0.85).toFixed(3));
+      });
+    }
 
     // Chapter 03 Chronicle Horizontal Gallery (Zero pin spacers!)
     const chronRel = sy - metrics.chronicleTop;
     const chronTravel = Math.max(1, metrics.chronicleH - vh);
-    const chronFadeIn = gsap.utils.clamp(0, 1, (chronRel + vh * 0.4) / (vh * 0.5));
+    const chronFadeIn = gsap.utils.clamp(0, 1, (chronRel + vh * 0.32) / (vh * 0.36));
     const chronAlpha = chronFadeIn;
 
-    if (chronicleStage) {
+    if (chronicleStage && Math.abs(chronAlpha - lastChronA) > 0.002) {
+      lastChronA = chronAlpha;
       chronicleStage.style.opacity = String(chronAlpha.toFixed(3));
       chronicleStage.style.pointerEvents = chronAlpha > 0.2 ? 'auto' : 'none';
     }
