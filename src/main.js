@@ -2,9 +2,38 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { initMotionCore } from './motion/motion-core.js';
 import { mountCafeChoreography } from './motion/cafe-choreography.js';
 
-const core = initMotionCore();
-const choreography = mountCafeChoreography(document.body, {
-  reducedMotion: core.reducedMotion,
+let motionEnabled = true;
+let core = initMotionCore({ enabled: true });
+let choreography = mountCafeChoreography(document.body, {
+  lenis: core.lenis,
+  enabled: true,
+  skipPreloader: false,
+});
+
+const motionToggleBtn = document.querySelector('[data-motion-toggle]');
+
+function setMotionState(nextEnabled) {
+  if (nextEnabled === motionEnabled) return;
+  motionEnabled = nextEnabled;
+
+  choreography.unmount?.();
+  core.destroy();
+
+  core = initMotionCore({ enabled: motionEnabled });
+  choreography = mountCafeChoreography(document.body, {
+    lenis: core.lenis,
+    enabled: motionEnabled,
+    skipPreloader: true,
+  });
+
+  if (motionToggleBtn) {
+    motionToggleBtn.textContent = motionEnabled ? 'Motion: ON' : 'Motion: OFF';
+    motionToggleBtn.setAttribute('aria-pressed', String(motionEnabled));
+  }
+}
+
+motionToggleBtn?.addEventListener('click', () => {
+  setMotionState(!motionEnabled);
 });
 
 // Smooth anchor navigation via unified Lenis instance
@@ -40,7 +69,9 @@ filterChips.forEach((chip) => {
       card.hidden = !match;
     });
 
-    ScrollTrigger.refresh();
+    if (motionEnabled) {
+      ScrollTrigger.refresh();
+    }
   });
 });
 
@@ -93,7 +124,7 @@ bookingForm?.addEventListener('submit', (e) => {
   const name = String(data.get('name') || '').trim() || 'Guest';
   const guests = String(data.get('guests') || '2 guests');
   const flight = String(data.get('flight') || 'Filter Flight');
-  const slot = String(data.get('slot') || 'Saturday 10:00');
+  const slot = String(data.get('slot') || 'Saturday at 10:00');
 
   confirmationSummary.textContent = `${name} — ${guests} reserved for ${flight} on ${slot} at 418 Alder Street.`;
   bookingForm.hidden = true;
@@ -114,4 +145,5 @@ window.__motionCraft = {
   },
   refresh: () => ScrollTrigger.refresh(),
   getGuardStates: () => choreography.getGuardStates?.() || [],
+  isEnabled: () => motionEnabled,
 };

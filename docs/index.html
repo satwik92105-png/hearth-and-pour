@@ -1,5 +1,5 @@
 ﻿<!doctype html>
-<html lang="en">
+<html lang="en" data-motion="on">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -19,11 +19,16 @@
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Instrument+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
     />
-    <script type="module" crossorigin src="./assets/index-QgqrwLkL.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-B6yFC6uI.css">
+    <script type="module" crossorigin src="./assets/index-CAFDNSFx.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Cz-IJvah.css">
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
+
+    <!-- Damped Lerp Custom Cursor Ring (Desktop fine-pointer only) -->
+    <div class="cursor-ring" aria-hidden="true">
+      <span class="cursor-ring-label"></span>
+    </div>
 
     <header class="site-header" data-animate-hidden>
       <div class="header-inner">
@@ -31,36 +36,48 @@
           Hearth &amp; Pour
         </a>
         <nav class="site-nav" aria-label="Primary navigation">
+          <a href="#story">Roast Story</a>
           <a href="#craft">Origin &amp; Craft</a>
           <a href="#menu">Brew Bar</a>
           <a href="#visit">Visit</a>
         </nav>
-        <button
-          type="button"
-          class="cta-pill magnetic-btn"
-          data-magnetic
-          data-open-booking
-          aria-haspopup="dialog"
-          aria-controls="booking-dialog"
-        >
-          <span class="magnetic-label">Reserve a tasting</span>
-        </button>
+        <div class="header-controls">
+          <button
+            type="button"
+            class="motion-toggle"
+            data-motion-toggle
+            aria-pressed="true"
+          >
+            Motion: ON
+          </button>
+          <button
+            type="button"
+            class="cta-pill magnetic-btn"
+            data-magnetic
+            data-open-booking
+            aria-haspopup="dialog"
+            aria-controls="booking-dialog"
+          >
+            <span class="magnetic-label">Reserve a tasting</span>
+          </button>
+        </div>
       </div>
     </header>
 
     <main id="main-content">
-      <!-- HERO: Primitive H1 (Capsule Fill-to-Fullscreen Reveal) -->
+      <!-- HERO: Capsule Preloader (00% -> 100%) -> Full-Bleed Expansion -->
       <section class="hero" id="top" aria-label="Welcome to Hearth and Pour">
         <div class="hero-stage">
-          <!-- Capsule preloader pill -->
           <div class="pill-loader" aria-hidden="true">
             <div class="pill-track">
               <div class="pill-fill"></div>
-              <span class="pill-label">Blooming batch 04</span>
+              <span class="pill-label">
+                <span>Blooming batch</span>
+                <span class="pill-counter">00%</span>
+              </span>
             </div>
           </div>
 
-          <!-- Fullscreen expanding media shell -->
           <div class="hero-media-shell">
             <img
               class="hero-media"
@@ -73,7 +90,6 @@
             <div class="hero-scrim" aria-hidden="true"></div>
           </div>
 
-          <!-- Hero editorial overlay -->
           <div class="hero-content">
             <div class="hero-meta-row" data-animate-hidden>
               <span>Alder Street Roastery</span>
@@ -101,7 +117,108 @@
         </div>
       </section>
 
-      <!-- SECTION 2: Primitive S3 (Diagonal / Sliced Strip Image Reveal) -->
+      <!-- TILTED VELOCITY-REACTIVE MARQUEE (Primitive S2) -->
+      <div class="marquee-band" data-marquee aria-label="Roastery highlights ticker">
+        <div class="marquee-tilt">
+          <div class="marquee-track" data-marquee-track>
+            <div class="marquee-group">
+              <span>Single-Origin Pour Over</span>
+              <span class="marquee-sep" aria-hidden="true">✦</span>
+              <span>93°C Mineral Water</span>
+              <span class="marquee-sep" aria-hidden="true">✦</span>
+              <span>Twelve-Kilo Drum Roasts</span>
+              <span class="marquee-sep" aria-hidden="true">✦</span>
+              <span>Cardamom Morning Knots</span>
+              <span class="marquee-sep" aria-hidden="true">✦</span>
+              <span>Alder Street Brew Bar</span>
+              <span class="marquee-sep" aria-hidden="true">✦</span>
+            </div>
+            <div class="marquee-group" aria-hidden="true">
+              <span>Single-Origin Pour Over</span>
+              <span class="marquee-sep">✦</span>
+              <span>93°C Mineral Water</span>
+              <span class="marquee-sep">✦</span>
+              <span>Twelve-Kilo Drum Roasts</span>
+              <span class="marquee-sep">✦</span>
+              <span>Cardamom Morning Knots</span>
+              <span class="marquee-sep">✦</span>
+              <span>Alder Street Brew Bar</span>
+              <span class="marquee-sep">✦</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- PINNED SCRUBBED ROAST STORY (Primitive S1) -->
+      <section class="story-section" id="story" aria-labelledby="story-heading">
+        <div class="story-bg-wrap" aria-hidden="true">
+          <img
+            class="story-bg-media"
+            src="./images/hero-pourover.jpg"
+            alt=""
+            width="1600"
+            height="900"
+            decoding="async"
+          />
+          <div class="story-bg-scrim"></div>
+        </div>
+
+        <div class="container story-inner">
+          <div class="story-copy">
+            <p class="section-note section-note--light">Pinned roast narrative</p>
+            <h2 id="story-heading" class="sr-only">How we roast and brew</h2>
+            <p class="story-paragraph" data-story-paragraph>
+              <span class="story-word">Every</span>
+              <span class="story-word">morning</span>
+              <span class="story-word">begins</span>
+              <span class="story-word">with</span>
+              <span class="story-word">rested</span>
+              <span class="story-word">washed</span>
+              <span class="story-word">cherries,</span>
+              <span class="story-word">crisp</span>
+              <span class="story-word">ninety-three</span>
+              <span class="story-word">degree</span>
+              <span class="story-word">water,</span>
+              <span class="story-word">and</span>
+              <span class="story-word">a</span>
+              <span class="story-word">patient</span>
+              <span class="story-word">spiral</span>
+              <span class="story-word">pour</span>
+              <span class="story-word">that</span>
+              <span class="story-word">lets</span>
+              <span class="story-word">bergamot</span>
+              <span class="story-word">and</span>
+              <span class="story-word">stone</span>
+              <span class="story-word">fruit</span>
+              <span class="story-word">open</span>
+              <span class="story-word">cleanly</span>
+              <span class="story-word">in</span>
+              <span class="story-word">the</span>
+              <span class="story-word">cup.</span>
+            </p>
+          </div>
+
+          <div class="story-cards-row">
+            <article class="story-card" data-cursor="view">
+              <span class="story-card-step">01 / Bloom</span>
+              <h3>45-Second Saturation</h3>
+              <p>36g of hot mineral water opens roasted cell walls and releases trapped CO₂ before the main pour.</p>
+            </article>
+            <article class="story-card" data-cursor="view">
+              <span class="story-card-step">02 / Extraction</span>
+              <h3>1:16 Spiral Ratio</h3>
+              <p>Two gentle pulse pours hold slurry temperature steady for balanced clarity without bitterness.</p>
+            </article>
+            <article class="story-card" data-cursor="view">
+              <span class="story-card-step">03 / Service</span>
+              <h3>62°C Tasting Sweet Spot</h3>
+              <p>Served in pre-warmed amber glass so aromatics linger from first sip to cool finish.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- ORIGIN & CRAFT: Primitive S3 (4-Strip Diagonal Clip-Path Reveal) -->
       <section class="craft-section" id="craft" aria-labelledby="craft-heading">
         <div class="container craft-grid">
           <div class="craft-copy">
@@ -129,8 +246,12 @@
             </dl>
           </div>
 
-          <!-- S3: 4 stacked layers clipped to diagonal strips -->
-          <div class="strip-reveal-frame" data-strip-reveal aria-label="Freshly roasted whole single-origin coffee beans">
+          <div
+            class="strip-reveal-frame"
+            data-strip-reveal
+            data-cursor="view"
+            aria-label="Freshly roasted whole single-origin coffee beans"
+          >
             <div class="strip-layer strip-layer--1">
               <img src="./images/origin-roast.jpg" alt="Roasted whole coffee beans in a matte ceramic dosing tray" width="900" height="1200" decoding="async" />
             </div>
@@ -147,7 +268,7 @@
         </div>
       </section>
 
-      <!-- SECTION 3: Primitive S6 (Multi-Depth Parallax Grid) + Mouse Tilt Menu Cards -->
+      <!-- BREW BAR MENU: Primitive S6 (±85px Parallax + 1.16->1.0 Zoom) + Clamped 3D Tilt -->
       <section class="menu-section" id="menu" aria-labelledby="menu-heading">
         <div class="container">
           <div class="menu-header">
@@ -174,10 +295,9 @@
             </div>
           </div>
 
-          <!-- Asymmetric Multi-Depth Editorial Grid -->
           <div class="editorial-parallax-grid">
-            <figure class="parallax-col parallax-col--left" data-parallax-col="-35">
-              <div class="parallax-frame">
+            <figure class="parallax-col parallax-col--left" data-parallax-col="-85">
+              <div class="parallax-frame" data-cursor="view">
                 <img
                   class="parallax-img"
                   src="./images/espresso-craft.jpg"
@@ -192,8 +312,8 @@
               </figcaption>
             </figure>
 
-            <figure class="parallax-col parallax-col--right" data-parallax-col="35">
-              <div class="parallax-frame">
+            <figure class="parallax-col parallax-col--right" data-parallax-col="85">
+              <div class="parallax-frame" data-cursor="view">
                 <img
                   class="parallax-img"
                   src="./images/pastry-bar.jpg"
@@ -209,9 +329,8 @@
             </figure>
           </div>
 
-          <!-- Menu Cards with Desktop Clamped 3D Tilt -->
           <div class="menu-cards-grid" id="menu-cards-grid">
-            <article class="menu-card" data-category="filter" data-tilt-card>
+            <article class="menu-card" data-category="filter" data-tilt-card data-cursor="view">
               <div class="menu-card-top">
                 <span class="menu-tag">Hand pour</span>
                 <span class="menu-price">$6.50</span>
@@ -221,7 +340,7 @@
               <div class="menu-card-meta">V60 Ceramic, 288ml</div>
             </article>
 
-            <article class="menu-card" data-category="filter" data-tilt-card>
+            <article class="menu-card" data-category="filter" data-tilt-card data-cursor="view">
               <div class="menu-card-top">
                 <span class="menu-tag">Hand pour</span>
                 <span class="menu-price">$7.00</span>
@@ -231,7 +350,7 @@
               <div class="menu-card-meta">Origami Dripper, 288ml</div>
             </article>
 
-            <article class="menu-card" data-category="espresso" data-tilt-card>
+            <article class="menu-card" data-category="espresso" data-tilt-card data-cursor="view">
               <div class="menu-card-top">
                 <span class="menu-tag">Espresso</span>
                 <span class="menu-price">$5.25</span>
@@ -241,7 +360,7 @@
               <div class="menu-card-meta">140ml Fluted Glass</div>
             </article>
 
-            <article class="menu-card" data-category="espresso" data-tilt-card>
+            <article class="menu-card" data-category="espresso" data-tilt-card data-cursor="view">
               <div class="menu-card-top">
                 <span class="menu-tag">Espresso</span>
                 <span class="menu-price">$5.75</span>
@@ -251,7 +370,7 @@
               <div class="menu-card-meta">240ml Over Clear Ice</div>
             </article>
 
-            <article class="menu-card" data-category="bakery" data-tilt-card>
+            <article class="menu-card" data-category="bakery" data-tilt-card data-cursor="view">
               <div class="menu-card-top">
                 <span class="menu-tag">Bakery</span>
                 <span class="menu-price">$5.50</span>
@@ -261,7 +380,7 @@
               <div class="menu-card-meta">Baked at 07:15 and 10:30</div>
             </article>
 
-            <article class="menu-card" data-category="bakery" data-tilt-card>
+            <article class="menu-card" data-category="bakery" data-tilt-card data-cursor="view">
               <div class="menu-card-top">
                 <span class="menu-tag">Bakery</span>
                 <span class="menu-price">$6.00</span>
@@ -274,7 +393,7 @@
         </div>
       </section>
 
-      <!-- SECTION 4: Visit & Tasting CTA -->
+      <!-- VISIT & TASTING CTA -->
       <section class="visit-section" id="visit" aria-labelledby="visit-heading">
         <div class="container visit-grid">
           <div>

@@ -11,13 +11,16 @@ CustomEase.create('cinematic', '0.76, 0, 0.24, 1');     // Curtains, masks, clip
 CustomEase.create('editorial', '0.16, 1, 0.3, 1');      // Typography, card reveals
 CustomEase.create('snapBack', '0.34, 1.56, 0.64, 1');   // Subtle tactile UI settles
 
-export function initMotionCore() {
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-    return { lenis: null, reducedMotion: true, destroy: () => {} };
-  }
-
+export function initMotionCore({ enabled = true } = {}) {
   // Strictly disable native CSS smooth scroll to prevent scroll fighting
   document.documentElement.style.scrollBehavior = 'auto';
+
+  if (!enabled) {
+    document.documentElement.setAttribute('data-motion', 'off');
+    return { lenis: null, enabled: false, destroy: () => {} };
+  }
+
+  document.documentElement.setAttribute('data-motion', 'on');
 
   const lenis = new Lenis({
     duration: 1.15,
@@ -40,7 +43,7 @@ export function initMotionCore() {
 
   return {
     lenis,
-    reducedMotion: false,
+    enabled: true,
     destroy: () => {
       gsap.ticker.remove(tick);
       lenis.destroy();
@@ -56,4 +59,28 @@ export function createViewportGuard(element, { onEnter, onLeave }) {
   );
   observer.observe(element);
   return () => observer.disconnect();
+}
+
+export function createPointerEngine() {
+  const state = {
+    tx: window.innerWidth / 2,
+    ty: window.innerHeight / 2,
+    cx: window.innerWidth / 2,
+    cy: window.innerHeight / 2,
+    active: false,
+  };
+  const onMove = (e) => {
+    state.tx = e.clientX;
+    state.ty = e.clientY;
+    state.active = true;
+  };
+  window.addEventListener('pointermove', onMove, { passive: true });
+  return {
+    state,
+    step: (ease = 0.14) => {
+      state.cx += (state.tx - state.cx) * ease;
+      state.cy += (state.ty - state.cy) * ease;
+    },
+    destroy: () => window.removeEventListener('pointermove', onMove),
+  };
 }

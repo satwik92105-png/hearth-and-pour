@@ -6,10 +6,11 @@
   --ink-primary: #1c1714;
   --ink-muted: #63584f;
   --ink-light: #f4efe6;
-  --ink-light-muted: rgba(244, 239, 230, 0.72);
+  --ink-light-muted: rgba(244, 239, 230, 0.78);
   --accent-amber: #9a5b25;
+  --accent-gold: #ddb084;
   --line-subtle: rgba(28, 23, 20, 0.12);
-  --line-light: rgba(244, 239, 230, 0.14);
+  --line-light: rgba(244, 239, 230, 0.16);
 
   --font-display: 'Fraunces', Georgia, serif;
   --font-sans: 'Instrument Sans', system-ui, -apple-system, sans-serif;
@@ -33,11 +34,12 @@ html {
   text-rendering: optimizeLegibility;
 }
 
+/* Never put overflow: hidden or height: 100% on html/body — breaks GSAP pin: true */
 body {
   margin: 0;
   background-color: var(--bg-paper);
   color: var(--ink-primary);
-  overflow-x: hidden;
+  overflow-x: clip;
   line-height: 1.55;
 }
 
@@ -62,6 +64,18 @@ a {
 :focus-visible {
   outline: 2px solid var(--accent-amber);
   outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .skip-link {
@@ -90,6 +104,55 @@ a {
   padding-inline: var(--gutter);
 }
 
+/* Damped Lerp Custom Cursor Ring (Desktop fine-pointer only) */
+.cursor-ring {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  margin-top: -15px;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent-gold);
+  background: rgba(30, 25, 22, 0.14);
+  pointer-events: none;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: translate3d(-100px, -100px, 0) scale(1);
+  transition: opacity 0.2s ease, width 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    height 0.28s cubic-bezier(0.16, 1, 0.3, 1), margin 0.28s cubic-bezier(0.16, 1, 0.3, 1),
+    background-color 0.25s ease;
+}
+
+.cursor-ring.is-visible {
+  opacity: 1;
+}
+
+.cursor-ring.is-view {
+  width: 66px;
+  height: 66px;
+  margin-left: -33px;
+  margin-top: -33px;
+  background: rgba(30, 25, 22, 0.88);
+  border-color: var(--ink-light);
+}
+
+.cursor-ring-label {
+  font-size: 0.66rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ink-light);
+}
+
+@media (hover: none), (pointer: coarse) {
+  .cursor-ring {
+    display: none;
+  }
+}
+
 /* Header */
 .site-header {
   position: fixed;
@@ -97,12 +160,12 @@ a {
   left: 0;
   right: 0;
   z-index: 40;
-  padding: 0.95rem var(--gutter);
+  padding: 0.9rem var(--gutter);
   color: var(--ink-light);
-  background: rgba(30, 25, 22, 0.62);
+  background: rgba(30, 25, 22, 0.66);
   backdrop-filter: blur(10px);
   -webkit-backdrop-filter: blur(10px);
-  border-bottom: 1px solid rgba(244, 239, 230, 0.1);
+  border-bottom: 1px solid rgba(244, 239, 230, 0.12);
 }
 
 .header-inner {
@@ -111,7 +174,7 @@ a {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
+  gap: 1.25rem;
 }
 
 .brand-mark {
@@ -124,8 +187,8 @@ a {
 .site-nav {
   display: flex;
   align-items: center;
-  gap: 2rem;
-  font-size: 0.925rem;
+  gap: 1.65rem;
+  font-size: 0.9rem;
 }
 
 .site-nav a {
@@ -137,12 +200,36 @@ a {
   opacity: 1;
 }
 
+.header-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.motion-toggle {
+  padding: 0.55rem 0.95rem;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 239, 230, 0.34);
+  background: rgba(244, 239, 230, 0.08);
+  color: var(--ink-light);
+  font-size: 0.82rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.motion-toggle:hover {
+  background: rgba(244, 239, 230, 0.18);
+  border-color: var(--ink-light);
+}
+
 /* Magnetic pill buttons */
 .cta-pill {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  padding: 0.75rem 1.4rem;
+  padding: 0.7rem 1.35rem;
   border-radius: 999px;
   border: 1px solid currentColor;
   background: transparent;
@@ -176,7 +263,7 @@ a {
   pointer-events: none;
 }
 
-/* HERO: Primitive H1 Capsule Fill-to-Fullscreen */
+/* HERO: Visible Preloader -> Full-Bleed Expansion */
 .hero {
   position: relative;
   min-height: 100svh;
@@ -196,7 +283,7 @@ a {
 .pill-loader {
   position: absolute;
   inset: 0;
-  z-index: 5;
+  z-index: 15;
   display: grid;
   place-items: center;
   pointer-events: none;
@@ -204,14 +291,14 @@ a {
 
 .pill-track {
   position: relative;
-  width: min(260px, 68vw);
-  height: 44px;
+  width: min(300px, 74vw);
+  height: 50px;
   border-radius: 999px;
-  border: 1px solid rgba(244, 239, 230, 0.28);
+  border: 1px solid rgba(244, 239, 230, 0.34);
   overflow: hidden;
   display: grid;
   place-items: center;
-  background: rgba(30, 25, 22, 0.85);
+  background: rgba(24, 19, 16, 0.92);
 }
 
 .pill-fill {
@@ -225,11 +312,21 @@ a {
 .pill-label {
   position: relative;
   z-index: 2;
-  font-size: 0.82rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.86rem;
   font-weight: 500;
   letter-spacing: 0.02em;
   color: var(--ink-light);
   mix-blend-mode: difference;
+}
+
+.pill-counter {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  min-width: 3.4ch;
+  text-align: right;
 }
 
 .hero-media-shell {
@@ -237,14 +334,14 @@ a {
   inset: 0;
   z-index: 2;
   overflow: hidden;
-  clip-path: inset(44% 38% 44% 38% round 999px);
+  clip-path: inset(40% 36% 40% 36% round 999px);
 }
 
 .hero-media {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.18);
+  transform: scale(1.22);
 }
 
 .hero-scrim {
@@ -252,8 +349,8 @@ a {
   inset: 0;
   background: linear-gradient(
     to top,
-    rgba(24, 19, 16, 0.78) 0%,
-    rgba(24, 19, 16, 0.34) 48%,
+    rgba(24, 19, 16, 0.8) 0%,
+    rgba(24, 19, 16, 0.32) 48%,
     rgba(24, 19, 16, 0.36) 100%
   );
 }
@@ -316,6 +413,141 @@ a {
   color: var(--ink-light-muted);
 }
 
+/* TILTED VELOCITY-REACTIVE MARQUEE */
+.marquee-band {
+  position: relative;
+  z-index: 20;
+  background-color: var(--bg-paper);
+  padding-block: 1.75rem;
+  overflow-x: clip;
+}
+
+.marquee-tilt {
+  transform: rotate(-2deg) scale(1.04);
+  background-color: var(--accent-amber);
+  color: var(--ink-light);
+  border-top: 1px solid rgba(244, 239, 230, 0.25);
+  border-bottom: 1px solid rgba(244, 239, 230, 0.25);
+  padding-block: 1rem;
+  overflow: hidden;
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  will-change: transform;
+}
+
+.marquee-group {
+  display: flex;
+  align-items: center;
+  gap: 2rem;
+  padding-right: 2rem;
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2.2vw, 1.65rem);
+  font-weight: 400;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+.marquee-sep {
+  font-size: 0.85rem;
+  opacity: 0.72;
+}
+
+/* PINNED SCRUBBED ROAST STORY (Primitive S1) */
+.story-section {
+  position: relative;
+  min-height: 100svh;
+  background-color: var(--bg-bar);
+  color: var(--ink-light);
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  padding-block: clamp(5rem, 8vh, 7rem);
+}
+
+.story-bg-wrap {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.story-bg-media {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.34;
+}
+
+.story-bg-scrim {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    circle at 30% 40%,
+    rgba(30, 25, 22, 0.55) 0%,
+    rgba(24, 19, 16, 0.92) 78%
+  );
+}
+
+.story-inner {
+  position: relative;
+  z-index: 5;
+  display: grid;
+  gap: clamp(2.5rem, 5vh, 4rem);
+}
+
+.story-paragraph {
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 300;
+  font-size: clamp(1.65rem, 3.3vw, 2.85rem);
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+  max-width: 34ch;
+}
+
+.story-word {
+  display: inline-block;
+  margin-right: 0.12em;
+}
+
+.story-cards-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1.25rem;
+}
+
+.story-card {
+  background: rgba(30, 25, 22, 0.8);
+  border: 1px solid var(--line-light);
+  border-radius: 14px;
+  padding: 1.4rem 1.5rem;
+  backdrop-filter: blur(8px);
+}
+
+.story-card-step {
+  display: inline-block;
+  margin-bottom: 0.55rem;
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--accent-gold);
+}
+
+.story-card h3 {
+  margin: 0 0 0.45rem;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.22rem;
+}
+
+.story-card p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--ink-light-muted);
+}
+
 /* SECTION 2: Craft & S3 Diagonal Strip Reveal */
 .craft-section {
   padding-block: clamp(4.5rem, 9vw, 8.5rem);
@@ -337,7 +569,7 @@ a {
 }
 
 .section-note--light {
-  color: #ddb084;
+  color: var(--accent-gold);
 }
 
 .section-title {
@@ -462,13 +694,13 @@ a {
   color: var(--ink-light);
 }
 
-/* S6: Multi-depth parallax grid */
+/* S6: Multi-depth parallax grid (±85px) */
 .editorial-parallax-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: clamp(1.5rem, 4vw, 3.75rem);
   align-items: start;
-  margin-bottom: clamp(3.5rem, 6vw, 5.5rem);
+  margin-bottom: clamp(4rem, 7vw, 6.5rem);
 }
 
 .parallax-col {
@@ -490,7 +722,7 @@ a {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transform: scale(1.14);
+  transform: scale(1.16);
 }
 
 .figure-caption {
@@ -500,7 +732,7 @@ a {
   max-width: 38ch;
 }
 
-/* Menu Cards with Desktop Clamped 3D Tilt */
+/* Menu Cards with Desktop Clamped 3D Tilt (±8deg) */
 .menu-cards-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -594,7 +826,7 @@ a {
   margin: 0 0 0.35rem;
   font-size: 0.9rem;
   font-weight: 500;
-  color: #ddb084;
+  color: var(--accent-gold);
 }
 
 .detail-block p {
@@ -722,11 +954,31 @@ a {
   color: var(--ink-muted);
 }
 
+/* Explicit User Motion Toggle OFF state (Never auto-killed by OS reduced motion) */
+html[data-motion='off'] [data-animate-hidden] {
+  visibility: visible;
+}
+
+html[data-motion='off'] .pill-loader,
+html[data-motion='off'] .cursor-ring {
+  display: none;
+}
+
+html[data-motion='off'] .hero-media-shell {
+  clip-path: inset(0% 0% 0% 0% round 0px);
+}
+
+html[data-motion='off'] .hero-media,
+html[data-motion='off'] .parallax-img {
+  transform: scale(1);
+}
+
 /* Responsive */
 @media (max-width: 960px) {
   .craft-grid,
   .visit-grid,
-  .editorial-parallax-grid {
+  .editorial-parallax-grid,
+  .story-cards-row {
     grid-template-columns: 1fr;
   }
 
@@ -735,9 +987,21 @@ a {
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 760px) {
   .site-nav {
     display: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .cta-pill {
+    padding: 0.58rem 1rem;
+    font-size: 0.84rem;
+  }
+
+  .motion-toggle {
+    padding: 0.5rem 0.78rem;
+    font-size: 0.78rem;
   }
 
   .menu-cards-grid {
@@ -751,28 +1015,5 @@ a {
   .calibration-item {
     grid-template-columns: 1fr;
     gap: 0.25rem;
-  }
-}
-
-/* Reduced motion safety */
-@media (prefers-reduced-motion: reduce) {
-  [data-animate-hidden] {
-    visibility: visible;
-  }
-
-  .pill-loader {
-    display: none;
-  }
-
-  .hero-media-shell {
-    clip-path: inset(0% 0% 0% 0% round 0px);
-  }
-
-  .hero-media {
-    transform: scale(1);
-  }
-
-  .parallax-img {
-    transform: scale(1);
   }
 }
