@@ -37,15 +37,18 @@ const AMBIENT_FRAG = /* glsl */ `
   void main() {
     vec2 uv = vUv;
     float dist = distance(uv, uMouse);
-    float pointerWarp = smoothstep(0.48, 0.0, dist) * 0.16;
-    float energy = 1.0 + clamp(abs(uScrollVelocity) * 0.1, 0.0, 1.35);
+    float pointerWarp = smoothstep(0.52, 0.0, dist) * 0.14;
+    float energy = 1.0 + clamp(abs(uScrollVelocity) * 0.14, 0.0, 1.25);
 
-    float n1 = noise(uv * 3.1 + vec2(uTime * 0.08 * energy, -uTime * 0.05));
-    float n2 = noise(uv * 5.8 - vec2(uTime * 0.06, n1 * 1.45) + pointerWarp);
-    float mixVal = smoothstep(0.2, 0.84, n1 * 0.55 + n2 * 0.45 + pointerWarp);
+    float n1 = noise(uv * 2.8 + vec2(uTime * 0.065 * energy, -uTime * 0.04));
+    float n2 = noise(uv * 5.2 - vec2(uTime * 0.045, n1 * 1.35) + pointerWarp);
+    float mixVal = smoothstep(0.24, 0.88, n1 * 0.56 + n2 * 0.44 + pointerWarp);
 
-    vec3 col = mix(uThemeColorA, uThemeColorB, mixVal);
-    float grain = (hash(uv * 512.0 + fract(uTime)) - 0.5) * 0.032;
+    vec3 col = mix(uThemeColorA, uThemeColorB, mixVal * 0.62);
+    // Gentle nocturnal vignette toward screen corners
+    float vig = smoothstep(1.05, 0.25, distance(uv, vec2(0.5)));
+    col *= mix(0.68, 1.0, vig);
+    float grain = (hash(uv * 512.0 + fract(uTime)) - 0.5) * 0.025;
     gl_FragColor = vec4(col + grain, 1.0);
   }
 `;
@@ -59,9 +62,10 @@ const PLANE_VERT = /* glsl */ `
   void main() {
     vUv = uv;
     vec3 pos = position;
-    float wave = sin(uv.x * 3.14159265) * uScrollVelocity * 0.08;
+    // Smooth cloth/silk flex along Y proportional to clamped scroll velocity
+    float wave = sin(uv.x * 3.14159265) * uScrollVelocity * 0.065;
     float dist = distance(uv, uHoverUv);
-    float bulge = smoothstep(0.45, 0.0, dist) * uHover * 0.035;
+    float bulge = smoothstep(0.45, 0.0, dist) * uHover * 0.028;
     pos.y += wave;
     pos.z += bulge;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
@@ -77,30 +81,57 @@ const PLANE_FRAG = /* glsl */ `
   uniform float uTime;
   uniform float uOpacity;
   uniform float uZoom;
-  uniform float uAperture;
+  uniform vec2 uPan;
+  uniform vec2 uPlaneSize;
+  uniform float uTexAspect;
+  uniform float uRadiusPx;
+  uniform vec4 uClipInset; // top, right, bottom, left (0..0.5)
   varying vec2 vUv;
 
+  vec2 coverUv(vec2 uv, float planeAspect, float texAspect) {
+    vec2 s = vec2(1.0);
+    if (planeAspect > texAspect) {
+      s.y = texAspect / planeAspect;
+    } else {
+      s.x = planeAspect / texAspect;
+    }
+    return (uv - 0.5) * s + 0.5;
+  }
+
   void main() {
-    // Cover-zoom + aperture crop
-    vec2 uv = (vUv - 0.5) / max(0.01, uZoom) + 0.5;
-    float dist = distance(uv, uHoverUv);
-    float ripple = sin(dist * 26.0 - uTime * 5.0) * smoothstep(0.42, 0.0, dist) * uHover * 0.012;
-    vec2 dir = normalize(uv - uHoverUv + 0.0001);
+    // 1. Rounded-box SDF mask + optional inset curtain wipe
+    vec2 pPx = (vUv - 0.5) * uPlaneSize;
+    vec2 insetHorizontal = vec2(uClipInset.w + uClipInset.y, uClipInset.x + uClipInset.z);
+    vec2 centerShift = vec2(uClipInset.w - uClipInset.y, uClipInset.z - uClipInset.x) * 0.5 * uPlaneSize;
+    vec2 activeSize = max(vec2(2.0), uPlaneSize * (1.0 - insetHorizontal));
+    float maxR = min(uRadiusPx, min(activeSize.x, activeSize.y) * 0.5);
+    vec2 halfSize = activeSize * 0.5 - vec2(maxR);
+    vec2 d = abs(pPx - centerShift) - halfSize;
+    float sdf = length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - maxR;
+    float cornerAlpha = 1.0 - smoothstep(-1.0, 1.0, sdf);
+    if (cornerAlpha <= 0.001 || uOpacity <= 0.001) discard;
+
+    // 2. Object-cover UVs + cover zoom + counter-parallax pan
+    float planeAspect = uPlaneSize.x / max(1.0, uPlaneSize.y);
+    vec2 uv = coverUv(vUv, planeAspect, max(0.01, uTexAspect));
+    uv = (uv - 0.5) / max(0.01, uZoom) + 0.5 + uPan;
+
+    // 3. Damped hover liquid ripple & chromatic silk dispersion
+    float dist = distance(vUv, uHoverUv);
+    float ripple = sin(dist * 24.0 - uTime * 4.5) * smoothstep(0.42, 0.0, dist) * uHover * 0.01;
+    vec2 dir = normalize(vUv - uHoverUv + 0.0001);
     uv += dir * ripple;
 
-    float rgbShift = abs(uScrollVelocity) * 0.009 + uHover * 0.003;
+    float rgbShift = abs(uScrollVelocity) * 0.007 + uHover * 0.0022;
     float r = texture2D(uTexture, clamp(uv + vec2(rgbShift, 0.0), 0.001, 0.999)).r;
     float g = texture2D(uTexture, clamp(uv, 0.001, 0.999)).g;
     float b = texture2D(uTexture, clamp(uv - vec2(rgbShift, 0.0), 0.001, 0.999)).b;
 
-    // Dual-shutter vertical aperture reveal (0 -> 1)
-    float halfOpen = mix(0.0, 0.5, uAperture);
-    float mask = step(abs(vUv.y - 0.5), halfOpen);
-    gl_FragColor = vec4(r, g, b, uOpacity * mask);
+    gl_FragColor = vec4(r, g, b, uOpacity * cornerAlpha);
   }
 `;
 
-export function initWebGLStage({ canvas, lenis, getHorizontalState }) {
+export function initWebGLStage({ canvas, lenis, getHorizontalState, getParallaxY }) {
   if (!canvas) return null;
 
   let renderer;
@@ -108,7 +139,7 @@ export function initWebGLStage({ canvas, lenis, getHorizontalState }) {
     renderer = new THREE.WebGLRenderer({
       canvas,
       alpha: true,
-      antialias: false,
+      antialias: true,
       powerPreference: 'high-performance',
     });
   } catch {
@@ -130,14 +161,16 @@ export function initWebGLStage({ canvas, lenis, getHorizontalState }) {
   );
   camera.position.z = 50;
 
-  // System A: Full-Viewport Ambient Espresso/Crema Liquid Shader
+  // Ambient liquid obsidian + warm champagne gradient shader
   const ambientUniforms = {
     uTime: { value: 0 },
     uMouse: { value: new THREE.Vector2(0.5, 0.5) },
     uScrollVelocity: { value: 0 },
-    uThemeColorA: { value: new THREE.Color('#1a1310') },
-    uThemeColorB: { value: new THREE.Color('#6f4120') },
+    uThemeColorA: { value: new THREE.Color('#0A0908') },
+    uThemeColorB: { value: new THREE.Color('#47311E') },
   };
+  const targetColorA = new THREE.Color('#0A0908');
+  const targetColorB = new THREE.Color('#47311E');
 
   const ambientGeo = new THREE.PlaneGeometry(2, 2);
   const ambientMat = new THREE.ShaderMaterial({
@@ -152,11 +185,16 @@ export function initWebGLStage({ canvas, lenis, getHorizontalState }) {
   ambientMesh.renderOrder = -10;
   scene.add(ambientMesh);
 
-  // System B: DOM-Synced WebGL Image Planes (24x24 subdivided cloth mesh)
-  const sharedGeo = new THREE.PlaneGeometry(1, 1, 24, 24);
+  // Subdivided Silk Planes mapped to parent media frames for pixel-exact clipped rounded corners
+  const sharedGeo = new THREE.PlaneGeometry(1, 1, 28, 28);
   const texLoader = new THREE.TextureLoader();
   const planes = [];
   const cleanups = [];
+
+  const runwayMap = new Map();
+  document.querySelectorAll('.chapter-runway').forEach((rw) => {
+    runwayMap.set(rw, { docTop: 0, height: 0, stageAlpha: 1 });
+  });
 
   const imgEls = [...document.querySelectorAll('[data-webgl-img]')];
   imgEls.forEach((el) => {
@@ -164,8 +202,18 @@ export function initWebGLStage({ canvas, lenis, getHorizontalState }) {
     if (!src) return;
 
     const kind = el.dataset.webglImg || 'default';
-    const isHorizontal = kind === 'gallery';
     const isHero = kind === 'hero';
+    const isStory = kind === 'story';
+    const isHorizontal = kind === 'gallery';
+    const isParallax = kind === 'parallax';
+    const parallaxIdx = isParallax ? Number(el.dataset.parallaxIdx || 0) : -1;
+
+    const frameEl =
+      el.closest('.hero-curtain-shell, .story-bg-frame, .h-card-media-box, .parallax-media-wrap') ||
+      el.parentElement;
+    const runwayEl = el.closest('.chapter-runway');
+
+    const radiusPx = isHorizontal || isParallax ? 14 : 0;
 
     const uniforms = {
       uTexture: { value: new THREE.Texture() },
@@ -174,8 +222,12 @@ export function initWebGLStage({ canvas, lenis, getHorizontalState }) {
       uHoverUv: { value: new THREE.Vector2(0.5, 0.5) },
       uTime: { value: 0 },
       uOpacity: { value: 0 },
-      uZoom: { value: isHero ? 1.2 : 1.06 },
-      uAperture: { value: isHero ? 0.0 : 1.0 },
+      uZoom: { value: isHero ? 1.25 : isStory ? 1.06 : isHorizontal ? 1.18 : 1.14 },
+      uPan: { value: new THREE.Vector2(0, 0) },
+      uPlaneSize: { value: new THREE.Vector2(1, 1) },
+      uTexAspect: { value: 1.0 },
+      uRadiusPx: { value: radiusPx },
+      uClipInset: { value: new THREE.Vector4(0, 0, 0, 0) },
     };
 
     const mat = new THREE.ShaderMaterial({
@@ -187,38 +239,50 @@ export function initWebGLStage({ canvas, lenis, getHorizontalState }) {
     });
 
     const mesh = new THREE.Mesh(sharedGeo, mat);
-    mesh.renderOrder = 2;
+    mesh.renderOrder = isHero ? 2 : isStory ? 3 : isHorizontal ? 4 : 5;
     mesh.visible = true;
     scene.add(mesh);
 
-    const rect = el.getBoundingClientRect();
     const record = {
       el,
+      frameEl,
+      runwayEl,
       kind,
-      isHorizontal,
       isHero,
+      isStory,
+      isHorizontal,
+      isParallax,
+      parallaxIdx,
       mesh,
       mat,
       uniforms,
       inViewport: true,
       ready: false,
-      docLeft: rect.left + window.scrollX,
-      docTop: rect.top + window.scrollY,
-      width: rect.width,
-      height: rect.height,
+      baseLeft: 0,
+      docTop: 0,
+      stageLeft: 0,
+      stageTop: 0,
+      width: 0,
+      height: 0,
+      chapterAlpha: isHero ? 1 : 0,
       targetHover: 0,
     };
 
     texLoader.load(src, (tex) => {
       tex.minFilter = THREE.LinearFilter;
       tex.magFilter = THREE.LinearFilter;
+      tex.colorSpace = THREE.NoColorSpace;
       uniforms.uTexture.value = tex;
+      if (tex.image?.width && tex.image?.height) {
+        uniforms.uTexAspect.value = tex.image.width / tex.image.height;
+      }
+      renderer.initTexture(tex);
       record.ready = true;
       uniforms.uOpacity.value = 1;
       el.style.opacity = '0';
     });
 
-    const hoverTarget = el.closest('[data-webgl-hover]') || el.parentElement;
+    const hoverTarget = el.closest('[data-webgl-hover]') || frameEl;
     if (hoverTarget) {
       let cachedBox = null;
       const onEnter = () => {
@@ -245,7 +309,7 @@ export function initWebGLStage({ canvas, lenis, getHorizontalState }) {
       });
     }
 
-    const observeTarget = isHorizontal ? document.querySelector('.h-gallery-section') || el : el;
+    const observeTarget = runwayEl || frameEl;
     cleanups.push(
       createViewportGuard(observeTarget, {
         onEnter: () => {
@@ -260,42 +324,72 @@ export function initWebGLStage({ canvas, lenis, getHorizontalState }) {
     planes.push(record);
   });
 
-  // Recache document rects ONLY on resize/refresh (never inside ticker)
+  // Measure ONLY on init/resize (never inside ticker)
   const measurePlanes = () => {
-    const sx = window.scrollX;
     const sy = window.scrollY;
+    const sx = window.scrollX;
+    const vh = window.innerHeight;
     const hState = getHorizontalState ? getHorizontalState() : null;
 
+    runwayMap.forEach((metrics, rw) => {
+      const r = rw.getBoundingClientRect();
+      metrics.docTop = r.top + sy;
+      metrics.height = r.height;
+    });
+
     planes.forEach((p) => {
-      const r = p.el.getBoundingClientRect();
+      const r = p.frameEl.getBoundingClientRect();
       p.width = r.width;
       p.height = r.height;
-      if (p.isHorizontal && hState) {
-        p.docLeft = r.left + sx - (hState.currentX || 0);
-        p.docTop = r.top + sy - (hState.pinOffsetY || 0);
+      p.uniforms.uPlaneSize.value.set(Math.max(1, r.width), Math.max(1, r.height));
+
+      if (p.runwayEl) {
+        const rwMetrics = runwayMap.get(p.runwayEl);
+        const stageEl = p.frameEl.closest('.sticky-stage');
+        const stageRect = stageEl ? stageEl.getBoundingClientRect() : r;
+        p.stageLeft = r.left - (p.isHorizontal && hState ? hState.currentX || 0 : 0);
+        p.stageTop = r.top - stageRect.top;
+        p.docTop = rwMetrics ? rwMetrics.docTop : r.top + sy;
+        p.maxTravel = rwMetrics ? Math.max(0, rwMetrics.height - vh) : 0;
       } else {
-        p.docLeft = r.left + sx;
-        p.docTop = r.top + sy;
+        const extraY = p.isParallax && getParallaxY ? getParallaxY(p.parallaxIdx) : 0;
+        p.baseLeft = r.left + sx;
+        p.docTop = r.top + sy - extraY;
       }
     });
   };
 
+  measurePlanes();
+  renderer.compile(scene, camera);
+
+  let resizeTimer = null;
   const onResize = () => {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    renderer.setSize(w, h, false);
-    camera.left = -w / 2;
-    camera.right = w / 2;
-    camera.top = h / 2;
-    camera.bottom = -h / 2;
-    camera.updateProjectionMatrix();
-    measurePlanes();
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+      renderer.setSize(w, h, false);
+      camera.left = -w / 2;
+      camera.right = w / 2;
+      camera.top = h / 2;
+      camera.bottom = -h / 2;
+      camera.updateProjectionMatrix();
+      measurePlanes();
+  renderer.compile(scene, camera);
+    }, 60);
   };
   window.addEventListener('resize', onResize, { passive: true });
-  cleanups.push(() => window.removeEventListener('resize', onResize));
+  cleanups.push(() => {
+    clearTimeout(resizeTimer);
+    window.removeEventListener('resize', onResize);
+  });
 
-  // Mouse state for ambient shader (damped)
+  const ro = new ResizeObserver(onResize);
+  ro.observe(document.body);
+  cleanups.push(() => ro.disconnect());
+
+  // Mouse state for ambient liquid wave
   const mouse = { tx: 0.5, ty: 0.5, cx: 0.5, cy: 0.5 };
   const onPointerMove = (e) => {
     mouse.tx = e.clientX / Math.max(1, window.innerWidth);
@@ -304,7 +398,6 @@ export function initWebGLStage({ canvas, lenis, getHorizontalState }) {
   window.addEventListener('pointermove', onPointerMove, { passive: true });
   cleanups.push(() => window.removeEventListener('pointermove', onPointerMove));
 
-  // Tab visibility pause guard
   let tabHidden = document.hidden;
   const onVisibility = () => {
     tabHidden = document.hidden;
@@ -321,16 +414,23 @@ export function initWebGLStage({ canvas, lenis, getHorizontalState }) {
     if (!active || tabHidden) return;
 
     const elapsed = (performance.now() - startTime) * 0.001;
-    const sy = window.scrollY;
+    const sy = lenis ? lenis.scroll : window.scrollY;
     const nativeDelta = sy - lastNativeY;
     lastNativeY = sy;
 
-    const rawVel = gsap.utils.clamp(-1, 1, (lenis && Math.abs(lenis.velocity) > 0.01 ? lenis.velocity : nativeDelta) / 14);
+    const rawVel = gsap.utils.clamp(
+      -1,
+      1,
+      (lenis && Math.abs(lenis.velocity) > 0.01 ? lenis.velocity : nativeDelta) / 14
+    );
     smoothVel += (rawVel - smoothVel) * 0.1;
 
     mouse.cx += (mouse.tx - mouse.cx) * 0.08;
     mouse.cy += (mouse.ty - mouse.cy) * 0.08;
 
+    // Continuous THREE.Color.lerp toward active chapter palette
+    ambientUniforms.uThemeColorA.value.lerp(targetColorA, 0.06);
+    ambientUniforms.uThemeColorB.value.lerp(targetColorB, 0.06);
     ambientUniforms.uTime.value = elapsed;
     ambientUniforms.uMouse.value.set(mouse.cx, mouse.cy);
     ambientUniforms.uScrollVelocity.value = smoothVel;
@@ -346,16 +446,21 @@ export function initWebGLStage({ canvas, lenis, getHorizontalState }) {
         continue;
       }
 
-      let vpLeft = p.docLeft;
-      let vpTop = p.docTop - sy;
+      let vpLeft = p.baseLeft;
+      let vpTop = 0;
 
-      if (p.isHorizontal && hState) {
-        vpLeft += hState.currentX || 0;
-        vpTop += hState.pinOffsetY || 0;
+      if (p.runwayEl) {
+        const rel = sy - p.docTop;
+        const stickyShift = rel < 0 ? -rel : rel > p.maxTravel ? p.maxTravel - rel : 0;
+        vpLeft = p.stageLeft + (p.isHorizontal && hState ? hState.currentX || 0 : 0);
+        vpTop = p.stageTop + stickyShift;
+      } else {
+        const extraY = p.isParallax && getParallaxY ? getParallaxY(p.parallaxIdx) : 0;
+        vpTop = p.docTop - sy + extraY;
       }
 
-      // Frustum cull outside viewport margin
-      if (vpLeft + p.width < -120 || vpLeft > w + 120 || vpTop + p.height < -120 || vpTop > h + 120) {
+      const stageOpacity = p.runwayEl ? p.chapterAlpha : 1.0;
+      if (stageOpacity <= 0.005 || vpLeft + p.width < -140 || vpLeft > w + 140 || vpTop + p.height < -140 || vpTop > h + 140) {
         p.mesh.visible = false;
         continue;
       }
@@ -365,6 +470,7 @@ export function initWebGLStage({ canvas, lenis, getHorizontalState }) {
       p.mesh.position.x = vpLeft + p.width / 2 - w / 2;
       p.mesh.position.y = -(vpTop + p.height / 2 - h / 2);
 
+      p.uniforms.uOpacity.value = stageOpacity;
       p.uniforms.uTime.value = elapsed;
       p.uniforms.uScrollVelocity.value = smoothVel;
       p.uniforms.uHover.value += (p.targetHover - p.uniforms.uHover.value) * 0.12;
@@ -377,25 +483,46 @@ export function initWebGLStage({ canvas, lenis, getHorizontalState }) {
 
   return {
     renderer,
-    ambientUniforms,
     measure: measurePlanes,
-    setHeroUniforms: ({ zoom, aperture }) => {
+    setHeroUniforms: ({ zoom, clipInset, radiusPx }) => {
       const heroPlane = planes.find((p) => p.isHero);
       if (!heroPlane) return;
       if (typeof zoom === 'number') heroPlane.uniforms.uZoom.value = zoom;
-      if (typeof aperture === 'number') heroPlane.uniforms.uAperture.value = aperture;
+      if (clipInset) heroPlane.uniforms.uClipInset.value.set(clipInset[0], clipInset[1], clipInset[2], clipInset[3]);
+      if (typeof radiusPx === 'number') heroPlane.uniforms.uRadiusPx.value = radiusPx;
+    },
+    setStoryUniforms: ({ zoom, panY }) => {
+      const storyPlane = planes.find((p) => p.isStory);
+      if (!storyPlane) return;
+      if (typeof zoom === 'number') storyPlane.uniforms.uZoom.value = zoom;
+      if (typeof panY === 'number') storyPlane.uniforms.uPan.value.y = panY;
+    },
+    setHorizontalCardPan: (idx, panX) => {
+      const hPlanes = planes.filter((p) => p.isHorizontal);
+      if (hPlanes[idx]) hPlanes[idx].uniforms.uPan.value.x = panX;
+    },
+    setParallaxPan: (idx, panY) => {
+      const pPlane = planes.find((p) => p.isParallax && p.parallaxIdx === idx);
+      if (pPlane) pPlane.uniforms.uPan.value.y = panY;
+    },
+    setRunwayAlpha: (runwayEl, alpha) => {
+      planes.forEach((p) => {
+        if (p.runwayEl === runwayEl) p.chapterAlpha = alpha;
+      });
     },
     setThemeColors: (hexA, hexB) => {
-      const cA = new THREE.Color(hexA);
-      const cB = new THREE.Color(hexB);
-      gsap.to(ambientUniforms.uThemeColorA.value, { r: cA.r, g: cA.g, b: cA.b, duration: 0.75, ease: 'power2.out' });
-      gsap.to(ambientUniforms.uThemeColorB.value, { r: cB.r, g: cB.g, b: cB.b, duration: 0.75, ease: 'power2.out' });
+      targetColorA.set(hexA);
+      targetColorB.set(hexB);
     },
     getStats: () => ({
       hasContext: Boolean(renderer.getContext()),
       dpr: renderer.getPixelRatio(),
       planeCount: planes.length,
       visiblePlanes: planes.filter((p) => p.mesh.visible).length,
+      activeColors: [
+        `#${ambientUniforms.uThemeColorA.value.getHexString()}`,
+        `#${ambientUniforms.uThemeColorB.value.getHexString()}`,
+      ],
     }),
     destroy: () => {
       active = false;

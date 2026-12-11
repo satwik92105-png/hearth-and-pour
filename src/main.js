@@ -1,10 +1,9 @@
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { initMotionCore } from './motion/motion-core.js';
-import { mountCafeChoreography } from './motion/cafe-choreography.js';
+import { mountAtelierChoreography } from './motion/atelier-choreography.js';
 
 let motionEnabled = true;
 let core = initMotionCore({ enabled: true });
-let choreography = mountCafeChoreography(document.body, {
+let choreography = mountAtelierChoreography(document.body, {
   lenis: core.lenis,
   enabled: true,
   skipPreloader: false,
@@ -20,7 +19,7 @@ function setMotionState(nextEnabled) {
   core.destroy();
 
   core = initMotionCore({ enabled: motionEnabled });
-  choreography = mountCafeChoreography(document.body, {
+  choreography = mountAtelierChoreography(document.body, {
     lenis: core.lenis,
     enabled: motionEnabled,
     skipPreloader: true,
@@ -36,24 +35,32 @@ motionToggleBtn?.addEventListener('click', () => {
   setMotionState(!motionEnabled);
 });
 
-// Smooth anchor navigation via unified Lenis instance
+// Chapter & Anchor navigation via unified Lenis instance
 document.querySelectorAll('a[href^="#"]').forEach((anchor) => {
   anchor.addEventListener('click', (e) => {
     const targetId = anchor.getAttribute('href');
     if (!targetId || targetId === '#') return;
-    const targetEl = document.querySelector(targetId);
-    if (!targetEl) return;
 
-    if (core.lenis) {
+    const jumpCh = Number(anchor.dataset.jumpChapter || 0);
+    const targetY = jumpCh && choreography.getJumpTarget ? choreography.getJumpTarget(jumpCh) : null;
+
+    if (core.lenis && typeof targetY === 'number') {
+      e.preventDefault();
+      core.lenis.scrollTo(targetY, { duration: 1.25 });
+      return;
+    }
+
+    const targetEl = document.querySelector(targetId);
+    if (targetEl && core.lenis) {
       e.preventDefault();
       core.lenis.scrollTo(targetEl, { offset: -20 });
     }
   });
 });
 
-// Menu category filter
+// Tasting Ledger category filter
 const filterChips = document.querySelectorAll('.filter-chip');
-const menuCards = document.querySelectorAll('#menu-cards-grid .menu-card');
+const menuCards = document.querySelectorAll('#menu-cards-grid .ledger-card');
 
 filterChips.forEach((chip) => {
   chip.addEventListener('click', () => {
@@ -69,13 +76,11 @@ filterChips.forEach((chip) => {
       card.hidden = !match;
     });
 
-    if (motionEnabled) {
-      ScrollTrigger.refresh();
-    }
+    choreography.refresh?.();
   });
 });
 
-// Accessible tasting reservation dialog
+// Accessible Salon Reservation Dialog
 const dialog = document.getElementById('booking-dialog');
 const openButtons = document.querySelectorAll('[data-open-booking]');
 const closeButtons = document.querySelectorAll('[data-close-booking]');
@@ -122,11 +127,11 @@ bookingForm?.addEventListener('submit', (e) => {
   e.preventDefault();
   const data = new FormData(bookingForm);
   const name = String(data.get('name') || '').trim() || 'Guest';
-  const guests = String(data.get('guests') || '2 guests');
-  const flight = String(data.get('flight') || 'Filter Flight');
-  const slot = String(data.get('slot') || 'Saturday at 10:00');
+  const guests = String(data.get('guests') || '2 seats');
+  const flight = String(data.get('flight') || 'Three-Course Filter Flight');
+  const slot = String(data.get('slot') || 'Saturday · 10:00');
 
-  confirmationSummary.textContent = `${name} — ${guests} reserved for ${flight} on ${slot} at 418 Alder Street.`;
+  confirmationSummary.textContent = `${name} — ${guests} allocated for ${flight} on ${slot} at 418 Alder Street.`;
   bookingForm.hidden = true;
   bookingConfirmation.hidden = false;
 });
@@ -137,14 +142,14 @@ resetButton?.addEventListener('click', () => {
   bookingForm.hidden = false;
 });
 
-// Expose minimal cleanup & inspection hook for QA verification
+// Expose verification hook for Gate 1-6 Playwright audit
 window.__motionCraft = {
   destroy: () => {
     choreography.unmount?.();
     core.destroy();
   },
-  refresh: () => ScrollTrigger.refresh(),
-  getGuardStates: () => choreography.getGuardStates?.() || [],
-  getWebGLStats: () => choreography.getWebGLStats?.() || null,
+  refresh: () => choreography.refresh?.(),
+  getStats: () => choreography.getStats?.() || null,
+  getWebGLStats: () => choreography.getStats?.()?.webgl || null,
   isEnabled: () => motionEnabled,
 };
