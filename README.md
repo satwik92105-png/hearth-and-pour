@@ -1,6 +1,6 @@
 # Hearth & Pour
 
-Animated website for **Hearth & Pour**, a small-batch specialty coffee roastery and pour-over bar, engineered from first principles with a unified Lenis + GSAP ScrollTrigger frame loop and zero-CLS layout locking.
+Level 2 flagship animated website for **Hearth & Pour**, a small-batch specialty coffee roastery and pour-over bar, engineered from first principles with a unified Lenis + GSAP ScrollTrigger frame loop and zero-CLS layout locking.
 
 [**View the live project**](https://satwik92105-png.github.io/hearth-and-pour/) · [**View the source**](https://github.com/satwik92105-png/hearth-and-pour)
 
@@ -8,18 +8,16 @@ Animated website for **Hearth & Pour**, a small-batch specialty coffee roastery 
 
 ## What it does
 
-- **Capsule Fill-to-Fullscreen Hero Reveal:** Opens with a centered roasted pill preloader (`0%` → `100%` scaleX fill with `mix-blend-mode: difference` label) that expands via `clip-path: inset(...)` to full-bleed photography while counter-scaling the hero image (`1.18` → `1.0`) and unmasking headline lines.
-- **Diagonal Strip Scroll Reveal & Multi-Depth Parallax:** Splits single-origin roast photography into four angled `clip-path: polygon(...)` layers staggered on scroll, followed by an asymmetric two-column editorial grid with pre-scaled (`1.14`) parallax frames.
-- **Interactive Brew Bar & Desktop Pointer Polish:** Includes category filter chips (`All offerings`, `Filter`, `Espresso`, `Bakery`), an accessible tasting-counter reservation dialog (`Escape` and backdrop-dismissible), and desktop-only (`hover: hover` + `pointer: fine`) damped magnetic buttons and clamped (`±6deg`) 3D menu card tilt.
-- **Off-Screen Pausing & Reduced Motion Support:** Desktop pointer controllers track viewport visibility with `IntersectionObserver` (`rootMargin: '100px 0px'`), and `prefers-reduced-motion: reduce` disables Lenis/GSAP timelines while immediately revealing all content.
+- **Capsule Preloader & Multi-Layer 3D Depth Hero (`L2-H1`):** Opens with a centered `00% → 100%` capsule fill that expands via `clip-path: inset(...)` to full-bleed photography (`1.22` → `1.0`), separating background media, headline type, and the Lot 04 calibration card across independent mouse and scroll depth planes.
+- **Scroll-Aware Morphing Cursor (`level2-cursor.js`):** Desktop fine-pointer HUD featuring a radial SVG scroll progress ring (`r="22"`, `138.23` circumference), velocity stretch, directional `"SCROLL ↓"` / `"SCROLL ↑"` / `"TOP ↑"` badges, `180ms` idle settle, and context-aware `[data-cursor]` pills (`← DRAG →`, `VIEW`, `EXPLORE`, `TASTE`).
+- **Pinned Horizontal Gallery (`L2-S1`) & 3D Stacking Deck (`L2-S2`):** Scroll-scrubbed horizontal roastery chronicle (`skewX` + counter-parallax images) and sequential 3D stacking ritual cards that scale (`1.0 → 0.91`), tilt (`rotateX: 4deg`), and dim as the next card rises.
+- **Dynamic Palette Morphing (`L2-S3`) & Editorial Scroll:** Sections shift background and foreground tokens as you scroll, paired with a `-2deg` velocity-reactive marquee, 4-strip diagonal clip-path reveal, `±85px` multi-depth parallax menu, category filters, accessible tasting dialog, and an active-by-default **"Motion: ON / OFF"** navbar toggle.
 
 ## How it is made
 
-Lenis (`lenis`) is driven directly from `gsap.ticker` with `gsap.ticker.lagSmoothing(0)` and `lenis.on('scroll', ScrollTrigger.update)` inside [src/motion/motion-core.js](src/motion/motion-core.js) so smooth scroll state and scroll-linked transforms compute in the same animation frame. Three `CustomEase` curves (`cinematic`, `editorial`, and `snapBack`) shape transitions across the page.
+Lenis (`lenis`) is driven directly from `gsap.ticker` with `gsap.ticker.lagSmoothing(0)` and `lenis.on('scroll', ScrollTrigger.update)` inside [src/motion/motion-core.js](src/motion/motion-core.js). Level 2 cursor state and flagship scroll timelines live in [src/motion/level2-cursor.js](src/motion/level2-cursor.js) and [src/motion/cafe-choreography.js](src/motion/cafe-choreography.js), wrapped in `gsap.context()` and `gsap.matchMedia()`.
 
-Choreography is isolated inside `gsap.context()` and `gsap.matchMedia()` in [src/motion/cafe-choreography.js](src/motion/cafe-choreography.js). Media frames lock their aspect ratios (`3 / 4`) in [src/styles/main.css](src/styles/main.css) before images load, and `pointermove` handlers read cached `getBoundingClientRect()` bounds captured on `mouseenter` rather than querying layout inside frame loops.
-
-Vite builds the site with `base: './'` into `docs/` so every asset reference resolves cleanly both locally and under the `/hearth-and-pour/` GitHub Pages subpath.
+Vite builds the site with `base: './'` into `docs/` so every asset resolves identically locally and under `/hearth-and-pour/` on GitHub Pages.
 
 ## Run locally
 
@@ -49,7 +47,8 @@ Then visit `http://127.0.0.1:4173/`.
 ```text
 hearth-and-pour/
 ├── assets/
-│   └── preview.png
+│   ├── preview.png
+│   └── proof-*.png
 ├── docs/                  # Vite production output (GitHub Pages source)
 ├── public/
 │   └── images/            # Local editorial coffee photographs
@@ -57,6 +56,7 @@ hearth-and-pour/
 │   ├── main.js
 │   ├── motion/
 │   │   ├── cafe-choreography.js
+│   │   ├── level2-cursor.js
 │   │   └── motion-core.js
 │   └── styles/
 │       └── main.css

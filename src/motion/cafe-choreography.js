@@ -1,23 +1,33 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { createPointerEngine, createViewportGuard } from './motion-core.js';
+import { initLevel2Cursor } from './level2-cursor.js';
 
 /**
- * Specialty Cafe Choreography (Niche: Coffee Shop / Restaurant / Hospitality)
- * Active-by-default motion with explicit Navbar toggle override.
+ * Level 2 Flagship Specialty Cafe Choreography
+ * Combines Level 1 editorial physics with 4 Level 2 Flagship systems:
+ *  - L2-H1: Multi-Layer 3D Depth Hero + Mouse Parallax + H1 Capsule Reveal
+ *  - L2-S1: Pinned Horizontal Scroll Gallery (data-cursor="drag")
+ *  - L2-S2: 3D Depth Stacking Cards Deck
+ *  - L2-S3: Scroll-Scrubbed Dynamic Theme / Palette Morphing
+ *  - Plus S2 Velocity Marquee, S3 4-Strip Reveal, S6 ±85px Parallax, & L2 Morphing Cursor
  */
 export function mountCafeChoreography(rootEl, { lenis = null, enabled = true, skipPreloader = false } = {}) {
   const cleanups = [];
   const guardStates = [];
 
   if (!enabled) {
-    // Clean static resting state when user toggles Motion: OFF
     gsap.set(
-      '.site-header, .hero-meta-row, .hero-actions, .hero-title-line, .strip-layer, .story-word, .story-card',
+      '.site-header, .hero-meta-row, .hero-actions, .hero-roast-badge, .hero-title-line, .strip-layer, .stack-card, .h-gallery-card',
       { clearProps: 'all', autoAlpha: 1, opacity: 1 }
     );
     gsap.set('.hero-media-shell', { clipPath: 'inset(0% 0% 0% 0% round 0px)' });
-    gsap.set('.hero-media, .parallax-img, .parallax-col, .story-bg-media, .strip-layer img', { clearProps: 'transform' });
+    gsap.set(
+      '.hero-media, .parallax-img, .parallax-col, .strip-layer img, .h-gallery-track, .h-gallery-img, [data-depth]',
+      { clearProps: 'transform' }
+    );
+    gsap.set('.stack-card-dim', { opacity: 0 });
+    gsap.set(document.documentElement, { '--theme-bg': '#ebe5da', '--theme-fg': '#1c1714' });
     const pillLoader = rootEl.querySelector('.pill-loader');
     if (pillLoader) pillLoader.style.display = 'none';
     return {
@@ -27,7 +37,7 @@ export function mountCafeChoreography(rootEl, { lenis = null, enabled = true, sk
   }
 
   const ctx = gsap.context(() => {
-    // 1. HERO PRELOADER -> FULL-BLEED EXPANSION (2.4s total)
+    // 1. HERO H1 CAPSULE PRELOADER + L2-H1 DEPTH SEPARATION
     const heroShell = rootEl.querySelector('.hero-media-shell');
     const heroMedia = rootEl.querySelector('.hero-media');
     const pillFill = rootEl.querySelector('.pill-fill');
@@ -47,9 +57,7 @@ export function mountCafeChoreography(rootEl, { lenis = null, enabled = true, sk
       const counter = { val: 0 };
       const heroTl = gsap.timeline({
         defaults: { ease: 'cinematic' },
-        onStart: () => {
-          gsap.set([heroShell, heroMedia], { willChange: 'transform, clip-path' });
-        },
+        onStart: () => gsap.set([heroShell, heroMedia], { willChange: 'transform, clip-path' }),
         onComplete: () => {
           gsap.set([heroShell, heroMedia], { willChange: 'auto' });
           if (pillLoader) pillLoader.style.display = 'none';
@@ -60,14 +68,14 @@ export function mountCafeChoreography(rootEl, { lenis = null, enabled = true, sk
         .fromTo(
           pillFill,
           { scaleX: 0 },
-          { scaleX: 1, transformOrigin: 'left center', duration: 1.2, ease: 'power2.inOut' },
+          { scaleX: 1, transformOrigin: 'left center', duration: 1.15, ease: 'power2.inOut' },
           0
         )
         .to(
           counter,
           {
             val: 100,
-            duration: 1.2,
+            duration: 1.15,
             ease: 'power2.inOut',
             onUpdate: () => {
               if (pillCounterEl) {
@@ -77,18 +85,18 @@ export function mountCafeChoreography(rootEl, { lenis = null, enabled = true, sk
           },
           0
         )
-        .to('.pill-track', { scale: 0.92, autoAlpha: 0, duration: 0.25 }, 1.15)
+        .to('.pill-track', { scale: 0.92, autoAlpha: 0, duration: 0.25 }, 1.1)
         .fromTo(
           heroShell,
           { clipPath: 'inset(40% 36% 40% 36% round 999px)' },
           { clipPath: 'inset(0% 0% 0% 0% round 0px)', duration: 1.1, ease: 'cinematic' },
-          1.25
+          1.2
         )
         .fromTo(
           heroMedia,
           { scale: 1.22 },
           { scale: 1.0, duration: 1.25, ease: 'editorial' },
-          1.25
+          1.2
         )
         .fromTo(
           titleLines,
@@ -101,22 +109,38 @@ export function mountCafeChoreography(rootEl, { lenis = null, enabled = true, sk
             onStart: () => gsap.set(titleLines, { willChange: 'transform' }),
             onComplete: () => gsap.set(titleLines, { willChange: 'auto' }),
           },
-          1.65
+          1.6
         )
         .to(
           hiddenReveals,
           {
             autoAlpha: 1,
             y: 0,
-            stagger: 0.08,
+            stagger: 0.07,
             duration: 0.75,
             ease: 'editorial',
           },
-          1.75
+          1.7
         );
     }
 
-    // 2. TILTED VELOCITY-REACTIVE MARQUEE (Primitive S2)
+    // L2-H1: Scroll exit separation across 3 depth planes
+    const heroSection = rootEl.querySelector('.l2-hero');
+    if (heroSection) {
+      gsap.timeline({
+        scrollTrigger: {
+          trigger: heroSection,
+          start: 'top top',
+          end: 'bottom top',
+          scrub: 1.0,
+        },
+      })
+        .to('[data-depth-scroll="bg"]', { yPercent: 12, scale: 1.06, ease: 'none', force3D: true }, 0)
+        .to('[data-depth-scroll="type"]', { yPercent: -16, ease: 'none', force3D: true }, 0)
+        .to('[data-depth-scroll="card"]', { yPercent: -28, ease: 'none', force3D: true }, 0);
+    }
+
+    // 2. S2 TILTED VELOCITY-REACTIVE MARQUEE
     const marqueeContainer = rootEl.querySelector('[data-marquee]');
     const marqueeTrack = rootEl.querySelector('[data-marquee-track]');
     if (marqueeContainer && marqueeTrack) {
@@ -146,7 +170,7 @@ export function mountCafeChoreography(rootEl, { lenis = null, enabled = true, sk
         if (!marqueeActive) return;
         const nativeDelta = window.scrollY - lastNativeY;
         lastNativeY = window.scrollY;
-        const sourceVel = lenis ? lenis.velocity : nativeDelta;
+        const sourceVel = lenis && Math.abs(lenis.velocity) > 0.01 ? lenis.velocity : nativeDelta;
         const rawVel = gsap.utils.clamp(-14, 14, sourceVel);
         smoothVel += (rawVel - smoothVel) * 0.1;
 
@@ -165,39 +189,59 @@ export function mountCafeChoreography(rootEl, { lenis = null, enabled = true, sk
       cleanups.push(() => gsap.ticker.remove(tickMarquee));
     }
 
-    // 3. PINNED SCRUBBED ROAST STORY (Primitive S1)
-    const storySection = rootEl.querySelector('.story-section');
-    if (storySection) {
-      const storyWords = storySection.querySelectorAll('.story-word');
-      const storyBg = storySection.querySelector('.story-bg-media');
-      const storyCards = storySection.querySelectorAll('.story-card');
+    // 3. L2-S1 PINNED HORIZONTAL SCROLL GALLERY (data-cursor="drag")
+    const hGallerySection = rootEl.querySelector('.h-gallery-section');
+    const hTrack = rootEl.querySelector('.h-gallery-track');
+    const hCards = gsap.utils.toArray('.h-gallery-card');
+    if (hGallerySection && hTrack && hCards.length > 1) {
+      const cardSkewSetters = hCards.map((c) =>
+        gsap.quickTo(c, 'skewX', { duration: 0.35, ease: 'power3.out' })
+      );
 
-      gsap.set(storyWords, { opacity: 0.15 });
-      gsap.set(storyBg, { scale: 1.0 });
-      gsap.set(storyCards, { yPercent: 45, autoAlpha: 0 });
-
-      const storyTl = gsap.timeline({
+      const hTween = gsap.to(hTrack, {
+        xPercent: (-100 * (hCards.length - 1)) / hCards.length,
+        ease: 'none',
+        force3D: true,
         scrollTrigger: {
-          trigger: storySection,
+          trigger: hGallerySection,
           start: 'top top',
-          end: '+=180%',
+          end: () => `+=${Math.max(800, hTrack.scrollWidth - window.innerWidth)}`,
           pin: true,
           scrub: 1.0,
           anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onUpdate: (self) => {
+            const skew = gsap.utils.clamp(-4, 4, self.getVelocity() / 350);
+            for (let i = 0; i < cardSkewSetters.length; i++) {
+              cardSkewSetters[i](skew);
+            }
+          },
         },
       });
 
-      storyTl
-        .to(storyWords, { opacity: 1, stagger: 0.04, ease: 'none' }, 0)
-        .to(storyBg, { scale: 1.12, ease: 'none', force3D: true }, 0)
-        .to(
-          storyCards,
-          { yPercent: 0, autoAlpha: 1, stagger: 0.22, duration: 0.55, ease: 'editorial' },
-          0.25
+      hCards.forEach((card) => {
+        const img = card.querySelector('.h-gallery-img');
+        if (!img) return;
+        gsap.fromTo(
+          img,
+          { xPercent: -10, scale: 1.16 },
+          {
+            xPercent: 10,
+            ease: 'none',
+            force3D: true,
+            scrollTrigger: {
+              trigger: card,
+              containerAnimation: hTween,
+              start: 'left right',
+              end: 'right left',
+              scrub: true,
+            },
+          }
         );
+      });
     }
 
-    // 4. BOLD SCROLL REVEAL S3: 4-Strip Diagonal Clip-Path Reveal
+    // 4. S3 4-STRIP DIAGONAL CLIP-PATH IMAGE REVEAL
     const stripFrame = rootEl.querySelector('[data-strip-reveal]');
     if (stripFrame) {
       const stripLayers = stripFrame.querySelectorAll('.strip-layer');
@@ -236,7 +280,44 @@ export function mountCafeChoreography(rootEl, { lenis = null, enabled = true, sk
         );
     }
 
-    // 5. BOLD PARALLAX MENU (Primitive S6: ±85px depth + 1.16 -> 1.0 counter-zoom)
+    // 5. L2-S2 3D DEPTH STACKING CARDS DECK
+    const deckCards = gsap.utils.toArray('.stack-card');
+    if (deckCards.length > 1) {
+      deckCards.forEach((card, i) => {
+        const nextCard = deckCards[i + 1];
+        if (!nextCard) return;
+
+        ScrollTrigger.create({
+          trigger: card,
+          start: 'top top',
+          endTrigger: deckCards[deckCards.length - 1],
+          end: 'top top',
+          pin: true,
+          pinSpacing: false,
+        });
+
+        const dimEl = card.querySelector('.stack-card-dim');
+        const stackTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: nextCard,
+            start: 'top bottom',
+            end: 'top top',
+            scrub: 1.0,
+          },
+        });
+
+        stackTl.to(
+          card,
+          { scale: 0.91, rotateX: 4, transformOrigin: 'center top', force3D: true, ease: 'none' },
+          0
+        );
+        if (dimEl) {
+          stackTl.to(dimEl, { opacity: 0.28, ease: 'none' }, 0);
+        }
+      });
+    }
+
+    // 6. S6 MULTI-DEPTH EDITORIAL PARALLAX (±85px + 1.16 -> 1.0 counter-zoom)
     const parallaxCols = rootEl.querySelectorAll('[data-parallax-col]');
     parallaxCols.forEach((col) => {
       const offset = Number(col.dataset.parallaxCol || 0);
@@ -280,49 +361,76 @@ export function mountCafeChoreography(rootEl, { lenis = null, enabled = true, sk
       }
     });
 
-    // 6. VISIBLE DESKTOP MOUSE POLISH (Cursor Ring + Magnetic ±14px + 3D Tilt ±8deg)
+    // 7. L2-S3 SCROLL-SCRUBBED DYNAMIC THEME / PALETTE MORPHING
+    gsap.utils.toArray('[data-bg][data-fg]').forEach((section) => {
+      const applyTheme = () => {
+        document.documentElement.style.setProperty('--theme-bg', section.dataset.bg);
+        document.documentElement.style.setProperty('--theme-fg', section.dataset.fg);
+      };
+
+      ScrollTrigger.create({
+        trigger: section,
+        start: 'top 55%',
+        end: 'bottom 45%',
+        onEnter: applyTheme,
+        onEnterBack: applyTheme,
+      });
+    });
+
+    // 8. DESKTOP POINTER ENGINE: L2-H1 Mouse Depth Planes + Magnetic (±14px) + 3D Tilt (±8deg)
     const mm = gsap.matchMedia();
     mm.add('(hover: hover) and (pointer: fine)', () => {
-      // Damped Lerp Custom Cursor Ring (ease: 0.14)
-      const cursorEl = rootEl.querySelector('.cursor-ring');
-      const cursorLabel = rootEl.querySelector('.cursor-ring-label');
-      if (cursorEl) {
-        const pointer = createPointerEngine();
-        const setX = gsap.quickSetter(cursorEl, 'x', 'px');
-        const setY = gsap.quickSetter(cursorEl, 'y', 'px');
+      // L2-H1 Multi-Layer Mouse Parallax (bg ±18px, type ±30px, card ±8px)
+      const bgPlane = rootEl.querySelector('[data-depth="bg"]');
+      const typePlane = rootEl.querySelector('[data-depth="type"]');
+      const cardPlane = rootEl.querySelector('[data-depth="card"]');
 
-        const tickCursor = () => {
-          pointer.step(0.14);
-          setX(pointer.state.cx);
-          setY(pointer.state.cy);
-          if (pointer.state.active && !cursorEl.classList.contains('is-visible')) {
-            cursorEl.classList.add('is-visible');
+      if (heroSection && (bgPlane || typePlane || cardPlane)) {
+        const pointer = createPointerEngine();
+        let heroVisible = true;
+
+        cleanups.push(
+          createViewportGuard(heroSection, {
+            onEnter: () => {
+              heroVisible = true;
+            },
+            onLeave: () => {
+              heroVisible = false;
+            },
+          })
+        );
+
+        const setBgX = bgPlane ? gsap.quickSetter(bgPlane, 'x', 'px') : null;
+        const setBgY = bgPlane ? gsap.quickSetter(bgPlane, 'y', 'px') : null;
+        const setTypeX = typePlane ? gsap.quickSetter(typePlane, 'x', 'px') : null;
+        const setTypeY = typePlane ? gsap.quickSetter(typePlane, 'y', 'px') : null;
+        const setCardX = cardPlane ? gsap.quickSetter(cardPlane, 'x', 'px') : null;
+        const setCardY = cardPlane ? gsap.quickSetter(cardPlane, 'y', 'px') : null;
+
+        const tickHeroDepth = () => {
+          if (!heroVisible || !pointer.state.active) return;
+          pointer.step(0.1);
+          const nx = pointer.state.cx / Math.max(1, window.innerWidth) - 0.5;
+          const ny = pointer.state.cy / Math.max(1, window.innerHeight) - 0.5;
+
+          if (setBgX && setBgY) {
+            setBgX(nx * -36); // ±18px
+            setBgY(ny * -36);
+          }
+          if (setTypeX && setTypeY) {
+            setTypeX(nx * 60); // ±30px
+            setTypeY(ny * 60);
+          }
+          if (setCardX && setCardY) {
+            setCardX(nx * 16); // ±8px
+            setCardY(ny * 16);
           }
         };
-        gsap.ticker.add(tickCursor);
 
-        const viewTargets = rootEl.querySelectorAll('[data-cursor="view"]');
-        viewTargets.forEach((target) => {
-          const enterView = () => {
-            cursorEl.classList.add('is-view');
-            if (cursorLabel) cursorLabel.textContent = 'VIEW';
-          };
-          const leaveView = () => {
-            cursorEl.classList.remove('is-view');
-            if (cursorLabel) cursorLabel.textContent = '';
-          };
-          target.addEventListener('mouseenter', enterView);
-          target.addEventListener('mouseleave', leaveView);
-          cleanups.push(() => {
-            target.removeEventListener('mouseenter', enterView);
-            target.removeEventListener('mouseleave', leaveView);
-          });
-        });
-
+        gsap.ticker.add(tickHeroDepth);
         cleanups.push(() => {
-          gsap.ticker.remove(tickCursor);
+          gsap.ticker.remove(tickHeroDepth);
           pointer.destroy();
-          cursorEl.classList.remove('is-visible', 'is-view');
         });
       }
 
@@ -450,6 +558,10 @@ export function mountCafeChoreography(rootEl, { lenis = null, enabled = true, sk
       });
     });
   }, rootEl);
+
+  // Mandatory Level 2 Scroll-Aware Morphing Cursor
+  const unmountCursor = initLevel2Cursor(lenis);
+  cleanups.push(unmountCursor);
 
   return {
     getGuardStates: () => guardStates.map((g) => ({ ...g })),
