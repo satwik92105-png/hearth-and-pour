@@ -697,8 +697,8 @@ html[data-motion='off'] .l2-webgl-canvas {
   inset: 0;
   z-index: 3;
   background:
-    radial-gradient(ellipse at 54% 48%, rgba(10, 9, 8, 0.14) 0%, rgba(10, 9, 8, 0.82) 78%),
-    linear-gradient(180deg, rgba(10, 9, 8, 0.62) 0%, rgba(10, 9, 8, 0.08) 42%, rgba(10, 9, 8, 0.9) 100%);
+    radial-gradient(ellipse at 54% 48%, rgba(10, 9, 8, 0.04) 0%, rgba(10, 9, 8, 0.42) 82%),
+    linear-gradient(180deg, rgba(10, 9, 8, 0.36) 0%, rgba(10, 9, 8, 0.04) 44%, rgba(10, 9, 8, 0.5) 100%);
   pointer-events: none;
 }
 
@@ -833,8 +833,8 @@ html[data-motion='off'] .l2-webgl-canvas {
   inset: 0;
   z-index: 3;
   background:
-    linear-gradient(95deg, rgba(10, 9, 8, 0.88) 0%, rgba(10, 9, 8, 0.34) 52%, rgba(10, 9, 8, 0.84) 100%),
-    linear-gradient(180deg, rgba(10, 9, 8, 0.62) 0%, transparent 35%, rgba(10, 9, 8, 0.82) 100%);
+    linear-gradient(95deg, rgba(10, 9, 8, 0.56) 0%, rgba(10, 9, 8, 0.14) 52%, rgba(10, 9, 8, 0.46) 100%),
+    linear-gradient(180deg, rgba(10, 9, 8, 0.35) 0%, transparent 35%, rgba(10, 9, 8, 0.48) 100%);
   pointer-events: none;
 }
 
