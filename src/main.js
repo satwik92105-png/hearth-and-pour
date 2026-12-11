@@ -145,5 +145,6 @@ window.__motionCraft = {
   },
   refresh: () => ScrollTrigger.refresh(),
   getGuardStates: () => choreography.getGuardStates?.() || [],
+  getWebGLStats: () => choreography.getWebGLStats?.() || null,
   isEnabled: () => motionEnabled,
 };

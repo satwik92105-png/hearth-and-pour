@@ -1,36 +1,46 @@
 import gsap from 'gsap';
 
 /**
- * Level 2 Scroll-Aware Morphing Cursor HUD
- * Desktop fine-pointer only via gsap.matchMedia().
- * Tracks Lenis scroll progress (radial SVG ring), velocity stretch,
- * scroll direction ("SCROLL ↓" / "SCROLL ↑" / "TOP ↑"), 180ms idle settle,
- * and context-aware [data-cursor] pills.
+ * 4-Layer Physics & Spotlight Cursor Engine
+ * 1. Vector-aligned spring core (velocity angle + aerodynamic squash/stretch)
+ * 2. Scroll-HUD morphing ring (progress 0..100%, SCROLL ↓/↑, TOP ↑, [data-cursor] pills)
+ * 3. Ambient cursor spotlight (--mx, --my CSS vars)
+ * 4. Damped hover-preview portal ([data-cursor-img], ease 0.09, ±6deg rotateZ)
  */
 export function initLevel2Cursor(lenis) {
   const mm = gsap.matchMedia();
 
   mm.add('(hover: hover) and (pointer: fine)', () => {
     const el = document.querySelector('.l2-cursor');
+    const core = document.querySelector('.l2-cursor-core');
     const ring = document.querySelector('.l2-ring-progress');
     const label = document.querySelector('.l2-cursor-label');
-    if (!el || !ring || !label) return;
+    const portal = document.querySelector('.l2-cursor-portal');
+    const portalImg = document.querySelector('.l2-portal-img');
+    if (!el || !core || !ring || !label) return;
 
     document.body.classList.add('l2-cursor-active');
     const CIRC = 138.23;
     const cleanups = [];
+    const rootStyle = document.documentElement.style;
+
     const state = {
       tx: window.innerWidth / 2,
       ty: window.innerHeight / 2,
       cx: window.innerWidth / 2,
       cy: window.innerHeight / 2,
+      px: window.innerWidth / 2,
+      py: window.innerHeight / 2,
+      vx: 0,
+      vy: 0,
+      angle: 0,
+      smoothScaleX: 1,
+      smoothScaleY: 1,
       smoothVel: 0,
       lastNativeY: window.scrollY,
       lastProgress: -1,
-      lastSetX: -999,
-      lastSetY: -999,
-      lastScaleY: 1,
       hoverMode: null,
+      portalOpen: false,
       scrollIdle: true,
       scrollTimer: null,
     };
@@ -38,7 +48,7 @@ export function initLevel2Cursor(lenis) {
     const onMove = (e) => {
       state.tx = e.clientX;
       state.ty = e.clientY;
-      gsap.to(el, { opacity: 1, duration: 0.25, overwrite: 'auto' });
+      gsap.to(el, { opacity: 1, duration: 0.22, overwrite: 'auto' });
     };
     window.addEventListener('pointermove', onMove, { passive: true });
     cleanups.push(() => window.removeEventListener('pointermove', onMove));
@@ -72,30 +82,99 @@ export function initLevel2Cursor(lenis) {
       });
     });
 
-    document.querySelectorAll('[data-cursor-theme]').forEach((section) => {
-      const theme = section.dataset.cursorTheme;
-      const onEnter = () => el.setAttribute('data-theme', theme);
-      const onLeave = () => el.removeAttribute('data-theme');
-      section.addEventListener('mouseenter', onEnter);
-      section.addEventListener('mouseleave', onLeave);
-      cleanups.push(() => {
-        section.removeEventListener('mouseenter', onEnter);
-        section.removeEventListener('mouseleave', onLeave);
+    // Layer 4: Damped Hover-Preview Portal ([data-cursor-img])
+    if (portal && portalImg) {
+      document.querySelectorAll('[data-cursor-img]').forEach((node) => {
+        const onEnter = () => {
+          const src = node.dataset.cursorImg;
+          if (!src) return;
+          if (portalImg.getAttribute('src') !== src) portalImg.setAttribute('src', src);
+          state.portalOpen = true;
+          portal.classList.add('is-open');
+          gsap.to(portal, {
+            opacity: 1,
+            clipPath: 'inset(0% 0% 0% 0% round 12px)',
+            duration: 0.42,
+            ease: 'editorial',
+            overwrite: 'auto',
+          });
+        };
+        const onLeave = () => {
+          state.portalOpen = false;
+          portal.classList.remove('is-open');
+          gsap.to(portal, {
+            opacity: 0,
+            clipPath: 'inset(12% 12% 12% 12% round 12px)',
+            duration: 0.3,
+            ease: 'power2.out',
+            overwrite: 'auto',
+          });
+        };
+        node.addEventListener('mouseenter', onEnter);
+        node.addEventListener('mouseleave', onLeave);
+        cleanups.push(() => {
+          node.removeEventListener('mouseenter', onEnter);
+          node.removeEventListener('mouseleave', onLeave);
+        });
       });
-    });
+    }
 
     const tick = () => {
-      state.cx += (state.tx - state.cx) * 0.16;
-      state.cy += (state.ty - state.cy) * 0.16;
+      const prevCx = state.cx;
+      const prevCy = state.cy;
+      state.cx += (state.tx - state.cx) * 0.18;
+      state.cy += (state.ty - state.cy) * 0.18;
 
+      // Layer 1: Vector velocity + aerodynamic squash-and-stretch
+      state.vx = state.cx - prevCx;
+      state.vy = state.cy - prevCy;
+      const rawSpeed = Math.hypot(state.vx, state.vy);
+      const speedNorm = gsap.utils.clamp(0, 0.45, rawSpeed * 0.018);
+
+      const isBadge = Boolean(state.hoverMode) || el.classList.contains('is-scroll-badge');
+      if (!isBadge && rawSpeed > 0.6) {
+        state.angle = (Math.atan2(state.vy, state.vx) * 180) / Math.PI;
+      } else if (isBadge) {
+        state.angle += (0 - state.angle) * 0.25;
+      }
+
+      const targetScaleX = isBadge ? 1 : 1 + speedNorm;
+      const targetScaleY = isBadge ? 1 : Math.max(0.65, 1 - speedNorm * 0.4);
+      state.smoothScaleX += (targetScaleX - state.smoothScaleX) * 0.28;
+      state.smoothScaleY += (targetScaleY - state.smoothScaleY) * 0.28;
+
+      gsap.set(core, {
+        rotation: state.angle,
+        scaleX: state.smoothScaleX,
+        scaleY: state.smoothScaleY,
+        force3D: true,
+      });
+
+      // Layer 3: Ambient cursor spotlight (--mx, --my)
+      rootStyle.setProperty('--mx', `${state.cx.toFixed(1)}px`);
+      rootStyle.setProperty('--my', `${state.cy.toFixed(1)}px`);
+
+      // Layer 4: Heavier inertia portal (ease: 0.09) + velocity rotateZ (±6deg)
+      if (portal && state.portalOpen) {
+        state.px += (state.tx - state.px) * 0.09;
+        state.py += (state.ty - state.py) * 0.09;
+        const rotZ = gsap.utils.clamp(-6, 6, (state.tx - state.px) * 0.08);
+        gsap.set(portal, {
+          x: state.px + 28,
+          y: state.py - 125,
+          rotation: rotZ,
+          force3D: true,
+        });
+      }
+
+      // Layer 2: Scroll-HUD Ring & directional badge
       const nativeDelta = window.scrollY - state.lastNativeY;
       state.lastNativeY = window.scrollY;
       const sourceVel = lenis && Math.abs(lenis.velocity) > 0.01 ? lenis.velocity : nativeDelta;
       const rawVel = gsap.utils.clamp(-18, 18, sourceVel);
-      state.smoothVel += (rawVel - state.smoothVel) * 0.14;
+      state.smoothVel += (rawVel - state.smoothVel) * (Math.abs(rawVel) < 0.1 ? 0.28 : 0.16);
       const absVel = Math.abs(state.smoothVel);
 
-      // Update radial scroll progress ring only when progress changes
       const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
       const progress = gsap.utils.clamp(
         0,
@@ -131,27 +210,13 @@ export function initLevel2Cursor(lenis) {
         }
       }
 
-      const stretchY = state.hoverMode ? 1 : 1 + gsap.utils.clamp(0, 0.28, absVel * 0.018);
-      const stretchX = state.hoverMode ? 1 : Math.max(0.86, 1 / Math.sqrt(stretchY));
-
-      if (
-        Math.abs(state.cx - state.lastSetX) > 0.05 ||
-        Math.abs(state.cy - state.lastSetY) > 0.05 ||
-        Math.abs(stretchY - state.lastScaleY) > 0.002
-      ) {
-        state.lastSetX = state.cx;
-        state.lastSetY = state.cy;
-        state.lastScaleY = stretchY;
-        gsap.set(el, {
-          x: state.cx,
-          y: state.cy,
-          xPercent: -50,
-          yPercent: -50,
-          scaleX: stretchX,
-          scaleY: stretchY,
-          force3D: true,
-        });
-      }
+      gsap.set(el, {
+        x: state.cx,
+        y: state.cy,
+        xPercent: -50,
+        yPercent: -50,
+        force3D: true,
+      });
     };
 
     gsap.ticker.add(tick);
@@ -159,9 +224,10 @@ export function initLevel2Cursor(lenis) {
       clearTimeout(state.scrollTimer);
       gsap.ticker.remove(tick);
       cleanups.forEach((fn) => fn());
+      document.body.classList.remove('l2-cursor-active');
       el.classList.remove('is-pill', 'is-magnetic', 'is-scroll-badge');
       gsap.set(el, { opacity: 0, clearProps: 'transform' });
-      document.body.classList.remove('l2-cursor-active');
+      if (portal) gsap.set(portal, { opacity: 0, clearProps: 'transform' });
     };
   });
 
